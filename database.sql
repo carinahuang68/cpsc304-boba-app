@@ -183,6 +183,7 @@ CREATE TABLE Earn (
     email VARCHAR(50),
     bname VARCHAR(50),
     PRIMARY KEY (email, bname),
+    achieved CHAR(1) NOT NULL,
     FOREIGN KEY (email) REFERENCES Customer(email)
         ON DELETE CASCADE,
     FOREIGN KEY (bname) REFERENCES Badge(bname)
@@ -190,8 +191,8 @@ CREATE TABLE Earn (
 );
 
 
-INSERT INTO Earn VALUES ('alice@gmail.com', 'Reviewer Lv1');
-INSERT INTO Earn VALUES ('bob@gmail.com', 'Bubble Lover');
-INSERT INTO Earn VALUES ('cindy@gmail.com', 'Trend Setter');
-INSERT INTO Earn VALUES ('david@gmail.com', 'Supporter');
-INSERT INTO Earn VALUES ('emma@gmail.com', 'Early Bird');
+INSERT INTO Earn VALUES ('alice@gmail.com', 'Reviewer Lv1', 0);
+INSERT INTO Earn VALUES ('bob@gmail.com', 'Bubble Lover', 1);
+INSERT INTO Earn VALUES ('cindy@gmail.com', 'Trend Setter', 0);
+INSERT INTO Earn VALUES ('david@gmail.com', 'Supporter', 1);
+INSERT INTO Earn VALUES ('emma@gmail.com', 'Early Bird', 0);
