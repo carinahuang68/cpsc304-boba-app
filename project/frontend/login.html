@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Login</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" href="styles.css">
+
+</head>
+
+<body>
+    <div class="d-flex align-items-center justify-content-center vh-100">
+        <div class="p-5 rounded shadow bg-body-tertiary">
+            <h1>Login</h1>
+            <form action="" id="login">
+                <div class="pt-4">
+                    <label for="email">Email: </label>
+                    <input type="text" name="email" id="email">
+                </div>
+                <div class="py-4">
+                    <legend>Select your role: </legend>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="role" id="customer-select" value="customer" checked>
+                        <label class="form-check-label" for="customer-select">
+                            Customer
+                        </label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="role" id="shop-owner-select" value="shopowner">
+                        <label class="form-check-label" for="shop-owner-select">
+                            Shop Owner
+                        </label>
+                    </div>
+                </div>
+                <button class="w-100" type="submit">Login</button>
+            </form>
+            <div id="insertResultMsg" class="py-3"></div>
+            <a href="" class="d-none" id="profile-link">Go to Profile</a>
+        </div>
+    </div>
+    <script>
+        async function login(event) {
+            event.preventDefault();
+
+            const email = document.getElementById('email').value;
+            const selectedRole = document.querySelector('input[name="role"]:checked').value;
+
+            const messageElement = document.getElementById('insertResultMsg');
+            const nav = document.getElementById('profile-link');
+            
+            let response;
+            try {
+                response = await fetch('/login-user', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: email,
+                        role: selectedRole
+                    }),
+                    credentials: 'include'
+                
+                });                
+            } catch (err) {
+                messageElement.textContent = "Error logging in!";
+                messageElement.classList.add("text-danger");
+            }
+            const resData = await response.json();
+            if (response.ok && resData.success) {
+                messageElement.textContent = resData.message;
+                messageElement.classList.remove("text-danger");
+                messageElement.classList.add("text-success");
+                if (selectedRole === "customer") {
+                    nav.href = "customerProfile.html";
+                } else {
+                    nav.href = "shopOwnerProfile.html"
+                }
+                nav.classList.remove('d-none');
+
+            } else {
+                nav.classList.add('d-none');
+                messageElement.textContent = resData.message;
+                messageElement.classList.remove("text-success");
+                messageElement.classList.add("text-danger");
+            }
+            
+        }
+
+        window.onload = function() {
+            document.getElementById("login").addEventListener("submit", login);
+        }
+
+    </script>
+</body>
+
+</html>

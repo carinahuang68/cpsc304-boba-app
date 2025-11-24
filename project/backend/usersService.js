@@ -1,0 +1,36 @@
+const { withOracleDB, testOracleConnection } = require('./db');
+const oracledb = require('oracledb');
+
+async function loginCustomer(email) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT * FROM Customer WHERE email=:email`,
+            [email],
+            { outFormat: oracledb.OUT_FORMAT_OBJECT }
+        );
+        return result.rows[0];
+    })
+    .catch((err) => {
+        console.error(err);
+        return false;
+    });
+}
+
+async function loginShopOwner(email) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT * FROM ShopOwner WHERE email=:email`,
+            [email],
+            { outFormat: oracledb.OUT_FORMAT_OBJECT }
+        );
+        return result.rows[0];
+    }).catch(() => {
+        return false;
+    });
+}
+
+module.exports = {
+    loginCustomer,
+    loginShopOwner
+}
+

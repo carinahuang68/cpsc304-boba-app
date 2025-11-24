@@ -1,6 +1,10 @@
 const express = require('express');
 const appController = require('./appController');
 const path = require("path");
+const session = require('express-session');
+// const crypto = require('crypto');
+
+const usersController = require('./usersController');
 
 // Load environment variables from .env file
 // Ensure your .env file has the required database credentials.
@@ -13,26 +17,45 @@ const PORT = envVariables.PORT || 65534;  // Adjust the PORT if needed (e.g., if
 // Middleware setup
 // app.use(express.static('../frontend'));  // Serve static files from the 'public' directory
 app.use(express.static(path.join(__dirname, '../frontend')));
-
+app.use(express.urlencoded({ extended: true }));
 app.use(express.json());             // Parse incoming JSON payloads
+
+// adds a session object to every req
+app.use(session({
+    secret: 'secret_key',
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+        secure: false,      
+        sameSite: 'lax',   
+        maxAge: 1000 * 60 * 60 // 1 hour
+    }
+    
+}));
 
 // If you prefer some other file as default page other than 'index.html',
 //      you can adjust and use the bellow line of code to
 //      route to send 'DEFAULT_FILE_NAME.html' as default for root URL
 app.get('/', (req, res) => {
-    res.sendFile(__dirname + '/frontend/index.html');
+    res.sendFile(path.resolve(__dirname, '../frontend/login.html'));
 });
 
 
 // mount the router
 app.use('/', appController);
+app.use('/', usersController);
+
+// app.get('/test-session', (req, res) => {
+//     if (!req.session.counter) req.session.counter = 0;
+//     req.session.counter++;
+//     res.json({ counter: req.session.counter, session: req.session });
+// });
 
 
 // ----------------------------------------------------------
 // Starting the server
 app.listen(PORT, () => {
     console.log(`Server running at http://localhost:${PORT}/`);
-    console.log(path.resolve(__dirname, '../frontend'));
 
 });
 
