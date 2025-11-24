@@ -18,7 +18,7 @@ app.use(express.static(path.join(__dirname, '../frontend')));
 //      you can adjust and use the bellow line of code to
 //      route to send 'DEFAULT_FILE_NAME.html' as default for root URL
 app.get('/', (req, res) => {
-    res.sendFile(path.resolve(__dirname, '../frontend/shopOwnerProfile.html'));
+    res.sendFile(path.resolve(__dirname, '../frontend/login.html'));
 });
 
 app.use(express.json());             // Parse incoming JSON payloads
