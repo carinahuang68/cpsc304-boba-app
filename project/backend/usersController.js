@@ -4,18 +4,24 @@ const usersService = require('./usersService');
 const router = express.Router();
 
 router.post('/login-user', async (req, res) => {
-    const { email, isCustomer } = req.body;
-    if (isCustomer) {
-        const user = await usersService.loginCustomer(email);
+    const { email, role } = req.body;
+    console.log(req.body);
+    let user;
+    if (role === "customer") {
+        user = await usersService.loginCustomer(email);
     } else {
-        const user = await usersService.loginShopOwner(email);
+        user = await usersService.loginShopOwner(email);
     }
     if (user) {
         req.session.user = user;
-        res.json({success: true, message: "Logged in!", user});
+        console.log(req.session.user);
+        res.json({ success: true, message: "Logged in successfully!", user });
     } else {
-        res.status(500).json({success: false});
+        res.json({ success: false, message: "Login failed: Invalid credentials!" });
     }
+
 })
+
+
 
 module.exports = router;

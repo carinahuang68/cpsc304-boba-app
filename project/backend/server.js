@@ -18,7 +18,7 @@ const PORT = envVariables.PORT || 65534;  // Adjust the PORT if needed (e.g., if
 // app.use(express.static('../frontend'));  // Serve static files from the 'public' directory
 app.use(express.static(path.join(__dirname, '../frontend')));
 app.use(express.urlencoded({ extended: true }));
-app.use(express.json());
+app.use(express.json());             // Parse incoming JSON payloads
 
 // adds a session object to every req
 app.use(session({
@@ -35,7 +35,6 @@ app.get('/', (req, res) => {
     res.sendFile(path.resolve(__dirname, '../frontend/login.html'));
 });
 
-app.use(express.json());             // Parse incoming JSON payloads
 
 // mount the router
 app.use('/', appController);
@@ -46,7 +45,6 @@ app.use('/', usersController);
 // Starting the server
 app.listen(PORT, () => {
     console.log(`Server running at http://localhost:${PORT}/`);
-    console.log(path.resolve(__dirname, '../frontend/customerProfile.html'));
 
 });
 

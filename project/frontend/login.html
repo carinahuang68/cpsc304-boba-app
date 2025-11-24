@@ -18,18 +18,18 @@
             <form action="" id="login">
                 <div class="pt-4">
                     <label for="email">Email: </label>
-                    <input type="text" name="email">
+                    <input type="text" name="email" id="email">
                 </div>
                 <div class="py-4">
                     <legend>Select your role: </legend>
                     <div class="form-check">
-                        <input class="form-check-input" type="radio" name="radioDefault" id="customer-select" checked>
+                        <input class="form-check-input" type="radio" name="role" id="customer-select" value="customer" checked>
                         <label class="form-check-label" for="customer-select">
                             Customer
                         </label>
                     </div>
                     <div class="form-check">
-                        <input class="form-check-input" type="radio" name="radioDefault" id="shop-owner-select">
+                        <input class="form-check-input" type="radio" name="role" id="shop-owner-select" value="shopowner">
                         <label class="form-check-label" for="shop-owner-select">
                             Shop Owner
                         </label>
@@ -37,35 +37,51 @@
                 </div>
                 <button class="w-100" type="submit">Login</button>
             </form>
+            <div id="insertResultMsg" class="py-3"></div>
+            <div id="welcomeMsg"></div>
         </div>
     </div>
     <script>
         async function login(event) {
             event.preventDefault();
 
-            const idValue = document.getElementById('insertId').value;
-            const nameValue = document.getElementById('insertName').value;
+            const email = document.getElementById('email').value;
+            const selectedRole = document.querySelector('input[name="role"]:checked').value;
 
-            const response = await fetch('/insert-demotable', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    id: idValue,
-                    name: nameValue
-                })
-            });
-
-            const responseData = await response.json();
             const messageElement = document.getElementById('insertResultMsg');
+            const welcomeMsg = document.getElementById('welcomeMsg');
 
-            if (responseData.success) {
-                messageElement.textContent = "Data inserted successfully!";
-                fetchTableData();
-            } else {
-                messageElement.textContent = "Error inserting data!";
+            
+            let response;
+            try {
+                response = await fetch('/login-user', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: email,
+                        role: selectedRole
+                    })
+                
+                });                
+            } catch (err) {
+                messageElement.textContent = "Error logging in!";
+                messageElement.classList.add("text-danger");
             }
+            const resData = await response.json();
+            if (response.ok && resData.success) {
+                messageElement.textContent = resData.message;
+                messageElement.classList.remove("text-danger");
+                messageElement.classList.add("text-success");
+                welcomeMsg.textContent = "Welcome, " + resData.user.NICKNAME + "!";
+            } else {
+                messageElement.textContent = resData.message;
+                messageElement.classList.remove("text-success");
+                messageElement.classList.add("text-danger");
+                welcomeMsg.textContent = "";
+            }
+            
         }
 
         window.onload = function() {
