@@ -15,7 +15,7 @@
     <div class="d-flex align-items-center justify-content-center vh-100">
         <div class="p-5 rounded shadow bg-body-tertiary">
             <h1>Login</h1>
-            <form action="">
+            <form action="" id="login">
                 <div class="pt-4">
                     <label for="email">Email: </label>
                     <input type="text" name="email">
@@ -35,13 +35,44 @@
                         </label>
                     </div>
                 </div>
-                <div class="">
-                    <button class="w-100">Login</button>
-                </div>
+                <button class="w-100" type="submit">Login</button>
             </form>
         </div>
     </div>
+    <script>
+        async function login(event) {
+            event.preventDefault();
 
+            const idValue = document.getElementById('insertId').value;
+            const nameValue = document.getElementById('insertName').value;
+
+            const response = await fetch('/insert-demotable', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    id: idValue,
+                    name: nameValue
+                })
+            });
+
+            const responseData = await response.json();
+            const messageElement = document.getElementById('insertResultMsg');
+
+            if (responseData.success) {
+                messageElement.textContent = "Data inserted successfully!";
+                fetchTableData();
+            } else {
+                messageElement.textContent = "Error inserting data!";
+            }
+        }
+
+        window.onload = function() {
+            document.getElementById("login").addEventListener("submit", login);
+        }
+
+    </script>
 </body>
 
 </html>

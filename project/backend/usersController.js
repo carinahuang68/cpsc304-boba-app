@@ -17,3 +17,5 @@ router.post('/login-user', async (req, res) => {
         res.status(500).json({success: false});
     }
 })
+
+module.exports = router;

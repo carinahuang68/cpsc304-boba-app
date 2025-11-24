@@ -2,8 +2,9 @@ const express = require('express');
 const appController = require('./appController');
 const path = require("path");
 const session = require('express-session');
-const bodyParser = require('body-parser');
-const loginRoutes = require('./login');
+// const crypto = require('crypto');
+
+const usersController = require('./usersController');
 
 // Load environment variables from .env file
 // Ensure your .env file has the required database credentials.
@@ -16,8 +17,8 @@ const PORT = envVariables.PORT || 65534;  // Adjust the PORT if needed (e.g., if
 // Middleware setup
 // app.use(express.static('../frontend'));  // Serve static files from the 'public' directory
 app.use(express.static(path.join(__dirname, '../frontend')));
-app.use(bodyParser.urlencoded({ extended: true }));
-app.use(bodyParser.json());
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
 
 // adds a session object to every req
 app.use(session({
@@ -38,7 +39,7 @@ app.use(express.json());             // Parse incoming JSON payloads
 
 // mount the router
 app.use('/', appController);
-app.use('/', userController);
+app.use('/', usersController);
 
 
 // ----------------------------------------------------------
