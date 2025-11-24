@@ -22,6 +22,17 @@ router.post('/login-user', async (req, res) => {
 
 })
 
+router.get('/user', async (req, res) => {
+    if (req.session.user) {
+        console.log(req.session.user);
+        console.log(req.session.user.SHOPNAME);
+        res.json({success: true, user: req.session.user})
+    } else {
+        console.log("failed");
+        res.json({success: false, message: "Failed to fetch user"});
+    }
+});
+
 
 
 module.exports = router;

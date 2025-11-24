@@ -25,7 +25,12 @@ app.use(session({
     secret: 'secret_key',
     resave: false,
     saveUninitialized: false,
-    cookie: { secure: false }
+    cookie: {
+        secure: false,      
+        sameSite: 'lax',   
+        maxAge: 1000 * 60 * 60 // 1 hour
+    }
+    
 }));
 
 // If you prefer some other file as default page other than 'index.html',
@@ -39,6 +44,12 @@ app.get('/', (req, res) => {
 // mount the router
 app.use('/', appController);
 app.use('/', usersController);
+
+// app.get('/test-session', (req, res) => {
+//     if (!req.session.counter) req.session.counter = 0;
+//     req.session.counter++;
+//     res.json({ counter: req.session.counter, session: req.session });
+// });
 
 
 // ----------------------------------------------------------

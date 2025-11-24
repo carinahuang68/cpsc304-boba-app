@@ -38,7 +38,7 @@
                 <button class="w-100" type="submit">Login</button>
             </form>
             <div id="insertResultMsg" class="py-3"></div>
-            <div id="welcomeMsg"></div>
+            <a href="" class="d-none" id="profile-link">Go to Profile</a>
         </div>
     </div>
     <script>
@@ -49,8 +49,7 @@
             const selectedRole = document.querySelector('input[name="role"]:checked').value;
 
             const messageElement = document.getElementById('insertResultMsg');
-            const welcomeMsg = document.getElementById('welcomeMsg');
-
+            const nav = document.getElementById('profile-link');
             
             let response;
             try {
@@ -62,7 +61,8 @@
                     body: JSON.stringify({
                         email: email,
                         role: selectedRole
-                    })
+                    }),
+                    credentials: 'include'
                 
                 });                
             } catch (err) {
@@ -74,12 +74,18 @@
                 messageElement.textContent = resData.message;
                 messageElement.classList.remove("text-danger");
                 messageElement.classList.add("text-success");
-                welcomeMsg.textContent = "Welcome, " + resData.user.NICKNAME + "!";
+                if (selectedRole === "customer") {
+                    nav.href = "customerProfile.html";
+                } else {
+                    nav.href = "shopOwnerProfile.html"
+                }
+                nav.classList.remove('d-none');
+
             } else {
+                nav.classList.add('d-none');
                 messageElement.textContent = resData.message;
                 messageElement.classList.remove("text-success");
                 messageElement.classList.add("text-danger");
-                welcomeMsg.textContent = "";
             }
             
         }
