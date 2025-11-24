@@ -1,5 +1,8 @@
 const express = require('express');
-const appController = require('./appController');
+// NOTE: Belina removed this line: const appController = require('./appController');
+
+// NOTE: Belina added this line:
+const reviewsController = require('./reviewsController');
 const path = require("path");
 
 // Load environment variables from .env file
@@ -20,12 +23,15 @@ app.use(express.json());             // Parse incoming JSON payloads
 //      you can adjust and use the bellow line of code to
 //      route to send 'DEFAULT_FILE_NAME.html' as default for root URL
 app.get('/', (req, res) => {
-    res.sendFile(__dirname + '/frontend/index.html');
+    res.sendFile(__dirname + '/frontend/homepage.html');
 });
 
 
 // mount the router
-app.use('/', appController);
+// NOTE: Belina removed this line: app.use('/', appController);
+
+// NOTE: Belina added this line:
+app.use('/', reviewsController);
 
 
 // ----------------------------------------------------------
