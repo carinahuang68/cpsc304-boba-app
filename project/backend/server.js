@@ -45,17 +45,19 @@ app.get('/', (req, res) => {
 app.use('/', appController);
 app.use('/', usersController);
 
-// app.get('/test-session', (req, res) => {
-//     if (!req.session.counter) req.session.counter = 0;
-//     req.session.counter++;
-//     res.json({ counter: req.session.counter, session: req.session });
-// });
+// //testing
+// async function test() {
+//     const response = await fetch('/user-badges', {
+//         method: 'GET'
+//     });
+//     const responseData = await response.json();
+//     console.log(responseData);
+// }
 
 
 // ----------------------------------------------------------
 // Starting the server
 app.listen(PORT, () => {
     console.log(`Server running at http://localhost:${PORT}/`);
-
 });
 
