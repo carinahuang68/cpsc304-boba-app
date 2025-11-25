@@ -66,100 +66,67 @@ async function insertReview({ shopName, drinkName, rating, reviewComment, price 
     });
 }
 
-// ---------- FLEXIBLE SELECTION (used by simple + advanced) ----------
+// ---------- SELECTION ----------
 
-/**
- * filters: array of objects like
- *   { field: 'rating'|'shopName'|'drinkName'|'post_email',
- *     operator: '='|'<'|'<='|'>'|'>='|'LIKE',
- *     logic: 'AND'|'OR',
- *     value: any }
- */
-async function searchReviews(filters = []) {
-    return await withOracleDB(async (connection) => {
-        let sql = `
-            SELECT
-                pr.reviewID,
-                pr.rating,
-                pr.reviewComment,
-                pr.price,
-                pr.iceLevel,
-                pr.sugarLevel,
-                pr.drinkSize,
-                pr.extraTopping,
-                pr.postDate,
-                c.email    AS post_email,
-                c.nickname AS nickname,
-                d.drinkName,
-                d.shopName
-            FROM PostedReview pr
-            JOIN Drink d   ON pr.drinkID = d.drinkID
-            JOIN Customer c ON pr.post_email = c.email
-            WHERE 1=1
-        `;
+async function searchReviews({ rating = null, shopName = '', drinkName = '' } = {}) {
+  return await withOracleDB(async (connection) => {
 
-        const binds = {};
+    let sql = `
+      SELECT
+        pr.reviewID,
+        pr.rating,
+        pr.reviewComment,
+        pr.price,
+        pr.iceLevel,
+        pr.sugarLevel,
+        pr.drinkSize,
+        pr.extraTopping,
+        pr.postDate,
+        c.email    AS post_email,
+        c.nickname AS nickname,
+        d.drinkName,
+        d.shopName
+      FROM PostedReview pr
+      JOIN Drink d   ON pr.drinkID = d.drinkID
+      JOIN Customer c ON pr.post_email = c.email
+      WHERE 1=1
+    `;
 
-        const fieldMap = {
-            rating: 'pr.rating',
-            shopName: 'd.shopName',
-            drinkName: 'd.drinkName',
-            post_email: 'c.email'
-        };
+    const binds = {};
 
-        filters.forEach((f, i) => {
-            const col = fieldMap[f.field];
-            if (!col) return; // ignore unknown fields
+    // rating = ?
+    if (rating !== null && rating !== undefined && rating !== '') {
+      sql += ` AND pr.rating = :rating`;
+      binds.rating = rating;
+    }
 
-            const bindName = `v${i}`;
-            const logic = (i === 0) ? 'AND' : (f.logic === 'OR' ? 'OR' : 'AND');
+    // shopName contains (case-insensitive)
+    if (shopName && shopName.trim() !== '') {
+      sql += ` AND UPPER(d.shopName) LIKE UPPER(:shopName)`;
+      binds.shopName = `%${shopName.trim()}%`;
+    }
 
-            let op = '=';
-            switch ((f.operator || '=').toUpperCase()) {
-                case '=': op = '='; break;
-                case '>': op = '>'; break;
-                case '<': op = '<'; break;
-                case '>=': op = '>='; break;
-                case '<=': op = '<='; break;
-                case 'LIKE':
-                case 'CONTAINS':
-                    op = 'LIKE';
-                    break;
-                default:
-                    op = '=';
-            }
+    // drinkName contains (case-insensitive)
+    if (drinkName && drinkName.trim() !== '') {
+      sql += ` AND UPPER(d.drinkName) LIKE UPPER(:drinkName)`;
+      binds.drinkName = `%${drinkName.trim()}%`;
+    }
 
-            // Case-insensitive for text fields (shopName, drinkName)
-            if (f.field === 'shopName' || f.field === 'drinkName') {
-                if (op === 'LIKE') {
-                    sql += ` ${logic} UPPER(${col}) LIKE UPPER(:${bindName})`;
-                    binds[bindName] = `%${f.value}%`;
-                } else {
-                    sql += ` ${logic} UPPER(${col}) = UPPER(:${bindName})`;
-                    binds[bindName] = f.value;
-                }
-            } else {
-                // Numeric / other fields (e.g., rating) stay normal
-                sql += ` ${logic} ${col} ${op} :${bindName}`;
-                binds[bindName] = f.value;
-            }
-        });
-
-        sql += `
+    sql += `
       ORDER BY pr.postDate DESC
       FETCH NEXT 10 ROWS ONLY
     `;
 
-        const result = await connection.execute(sql, binds, {
-            outFormat: oracledb.OUT_FORMAT_OBJECT
-        });
-
-        console.log('DEBUG: searchReviews filters=', filters, 'rows=', result.rows.length);
-        return result.rows;
-    }).catch(err => {
-        console.error('searchReviews error:', err);
-        return [];
+    const result = await connection.execute(sql, binds, {
+      outFormat: oracledb.OUT_FORMAT_OBJECT
     });
+
+    console.log('DEBUG searchReviews SQL:', sql, 'binds=', binds, 'rows=', result.rows.length);
+    return result.rows;
+  }).catch(err => {
+    console.error('searchReviews error:', err);
+    return [];
+  });
 }
 
 module.exports = { insertReview, searchReviews };

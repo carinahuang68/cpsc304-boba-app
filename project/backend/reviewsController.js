@@ -19,52 +19,28 @@ router.post('/reviews/insert', async (req, res) => {
   }
 });
 
-// ---------- SIMPLE RATING FILTER (GET) ----------
+// ---------- GET /reviews/search for filters ----------
 
 router.get('/reviews/search', async (req, res) => {
   try {
-    const raw = req.query.rating;
-    let ratingFilter = null;
+    const rawRating = req.query.rating;
+    let rating = null;
 
-    if (raw !== undefined && raw !== '') {
-      const parsed = Number(raw);
+    if (rawRating !== undefined && rawRating !== '') {
+      const parsed = Number(rawRating);
       if (Number.isInteger(parsed)) {
-        ratingFilter = parsed;
+        rating = parsed;
       }
     }
 
-    const filters = [];
-    if (ratingFilter !== null) {
-      filters.push({
-        field: 'rating',
-        operator: '=',
-        logic: 'AND',
-        value: ratingFilter
-      });
-    }
+    const shopName = req.query.shopName || '';
+    const drinkName = req.query.drinkName || '';
 
-    console.log('DEBUG: /reviews/search filters=', filters);
-
-    const data = await reviewsService.searchReviews(filters);
+    const data = await reviewsService.searchReviews({ rating, shopName, drinkName });
     res.json(data);
   } catch (err) {
     console.error('Error in /reviews/search:', err);
     res.status(500).json({ error: 'Failed to load reviews' });
-  }
-});
-
-// ---------- ADVANCED SELECTION (POST) ----------
-
-router.post('/reviews/selection', async (req, res) => {
-  try {
-    const filters = Array.isArray(req.body.filters) ? req.body.filters : [];
-    console.log('DEBUG: /reviews/selection filters=', filters);
-
-    const data = await reviewsService.searchReviews(filters);
-    res.json(data);
-  } catch (err) {
-    console.error('Error in /reviews/selection:', err);
-    res.status(500).json({ error: 'Failed to run selection' });
   }
 });
 

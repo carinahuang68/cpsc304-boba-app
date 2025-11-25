@@ -19,17 +19,37 @@
 
   <main class="container">
 
+      <main class="container">
+
     <!-- Filters -->
     <section id="filtersSection" aria-label="Filters">
       <h2>Filters</h2>
+      <p>Leave fields blank to ignore them. Filled fields are combined with AND.</p>
 
-      <div id="conditionsContainer">
-        <!-- condition rows added here by JS -->
-      </div>
+      <div class="filters">
+        <label>
+          Shop name contains:
+          <input type="text" id="f-shop" />
+        </label>
 
-      <div class="filters-actions">
-        <button type="button" id="addCondition" class="btn">Add condition</button>
-        <button type="button" id="runSelection" class="btn primary">Run filters</button>
+        <label>
+          Drink name contains:
+          <input type="text" id="f-drink" />
+        </label>
+
+        <label>
+          Rating:
+          <select id="f-rating">
+            <option value="">Any</option>
+            <option value="5">5</option>
+            <option value="4">4</option>
+            <option value="3">3</option>
+            <option value="2">2</option>
+            <option value="1">1</option>
+          </select>
+        </label>
+
+        <button id="applyFilters" class="btn">Apply filters</button>
       </div>
     </section>
 
