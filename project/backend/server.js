@@ -1,71 +1,86 @@
 const express = require('express');
 // NOTE: Belina removed this line: const appController = require('./appController');
 
-const path = require("path");
-const session = require('express-session');
-// const crypto = require('crypto');
+const path = require('path');
 
-// NOTE: Belina added this line:
+// Try to load express-session if available.
+// If not, fall back to a dummy session.
+let session = null;
+try {
+    session = require('express-session');
+    console.log('express-session loaded: real sessions enabled');
+} catch (e) {
+    console.warn('express-session not available, running with dummy sessions');
+}
+
+// Controllers
 const reviewsController = require('./reviewsController');
 const usersController = require('./usersController');
 
 // Load environment variables from .env file
-// Ensure your .env file has the required database credentials.
 const loadEnvFile = require('../utils/envUtil');
 const envVariables = loadEnvFile('./.env');
 
 const app = express();
-const PORT = envVariables.PORT || 65534;  // Adjust the PORT if needed (e.g., if you encounter a "port already occupied" error)
+const PORT = envVariables.PORT || 65534; // Adjust the PORT if needed
 
-// Middleware setup
-// app.use(express.static('../frontend'));  // Serve static files from the 'public' directory
+// -------------------- MIDDLEWARE --------------------
+
+// Serve static files from frontend
 app.use(express.static(path.join(__dirname, '../frontend')));
+
+// Body parsing
 app.use(express.urlencoded({ extended: true }));
-app.use(express.json());             // Parse incoming JSON payloads
+app.use(express.json()); // Parse incoming JSON payloads
 
-// adds a session object to every req
-app.use(session({
-    secret: 'secret_key',
-    resave: false,
-    saveUninitialized: false,
-    cookie: {
-        secure: false,      
-        sameSite: 'lax',   
-        maxAge: 1000 * 60 * 60 // 1 hour
-    }
-    
-}));
+// Session handling:
+// - If express-session is available, use below configuration
+// - Otherwise use dummy session
+if (session) {
+    app.use(session({
+        secret: 'secret_key',
+        resave: false,
+        saveUninitialized: false,
+        cookie: {
+            secure: false,
+            sameSite: 'lax',
+            maxAge: 1000 * 60 * 60 // 1 hour
+        }
+    }));
+} else {
+    // Dummy session
+    app.use((req, res, next) => {
+        if (!req.session) {
+            req.session = {};
+        }
+        next();
+    });
+}
 
-// If you prefer some other file as default page other than 'index.html',
-//      you can adjust and use the bellow line of code to
-//      route to send 'DEFAULT_FILE_NAME.html' as default for root URL
+// -------------------- ROUTES --------------------
+
+// Root: login page
 app.get('/', (req, res) => {
     res.sendFile(path.resolve(__dirname, '../frontend/login.html'));
 });
 
-// NOTE: Belina added this route for homepage
+// Homepage
 app.get('/homepage', (req, res) => {
     res.sendFile(path.resolve(__dirname, '../frontend/homepage.html'));
 });
 
-// mount the router
-// NOTE: Belina removed this line: app.use('/', appController);
-app.use('/', usersController);
-// NOTE: Belina added this line:
-app.use('/', reviewsController);
+// -------------------- CONTROLLERS --------------------
 
-// //testing
-// async function test() {
-//     const response = await fetch('/user-badges', {
-//         method: 'GET'
-//     });
-//     const responseData = await response.json();
-//     console.log(responseData);
-// }
+// NOTE: Belina removed this line: app.use('/', appController);
+
+// Mount user-related routes
+app.use('/', usersController);
+
+// Mount review-related routes
+app.use('/', reviewsController);
 
 // ----------------------------------------------------------
 // Starting the server
 app.listen(PORT, () => {
     console.log(`Server running at http://localhost:${PORT}/`);
 });
-
