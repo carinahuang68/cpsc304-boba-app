@@ -43,7 +43,7 @@ router.get('/user-badges', async (req, res) => {
 router.get('/count-review', async (req, res) => {
     if (req.session.user) {
         const numReview = await usersService.fetchNumReviews(req.session.user.EMAIL);
-        res.json({success: true, num: numReview});
+        res.json({success: true, count: numReview});
     } else {
         res.json({success: false, message: "Failed to fetch num review"});
     }
