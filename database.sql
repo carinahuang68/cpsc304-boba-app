@@ -1,3 +1,15 @@
+DROP TABLE Badge CASCADE CONSTRAINTS;
+DROP TABLE Customer CASCADE CONSTRAINTS;
+DROP TABLE Shop CASCADE CONSTRAINTS;
+DROP TABLE AtLocation CASCADE CONSTRAINTS;
+DROP TABLE ShopOwner CASCADE CONSTRAINTS;
+DROP TABLE Drink CASCADE CONSTRAINTS;
+DROP TABLE Customization CASCADE CONSTRAINTS;
+DROP TABLE Customize CASCADE CONSTRAINTS;
+DROP TABLE PostedReview CASCADE CONSTRAINTS;
+DROP TABLE MadeReaction CASCADE CONSTRAINTS;
+DROP TABLE Earn CASCADE CONSTRAINTS;
+
 -- 1. Badge
 CREATE TABLE Badge (
     bname VARCHAR(50) PRIMARY KEY,
@@ -105,6 +117,7 @@ INSERT INTO Customization VALUES (25, 50, 'Medium', 'Pearl');
 INSERT INTO Customization VALUES (50, 75, 'Large', 'Grass Jelly');
 INSERT INTO Customization VALUES (75, 100, 'Medium', 'Aloe');
 INSERT INTO Customization VALUES (100, 100, 'Large', 'Pudding');
+INSERT INTO Customization VALUES (25, 50, 'Medium', 'None');
 
 
 
@@ -125,6 +138,7 @@ INSERT INTO Customize VALUES (2, 25, 50, 'Medium', 'Pearl');
 INSERT INTO Customize VALUES (3, 50, 75, 'Large', 'Grass Jelly');
 INSERT INTO Customize VALUES (4, 75, 100, 'Medium', 'Aloe');
 INSERT INTO Customize VALUES (5, 100, 100, 'Large', 'Pudding');
+INSERT INTO Customize VALUES (3, 25, 50, 'Medium', 'None');
 
 
 
@@ -148,6 +162,7 @@ CREATE TABLE PostedReview (
 );
 
 INSERT INTO PostedReview VALUES (101, 5, 'Amazing milk tea!', 6.99, 'alice@gmail.com',   TO_TIMESTAMP('2024-11-01 14:20:00', 'YYYY-MM-DD HH24:MI:SS'),   1, 25, 50, 'Medium', 'Pearl' );  
+INSERT INTO PostedReview VALUES (106, 3, 'Strong matcha but too sweet for me', 7.50, 'alice@gmail.com',   TO_TIMESTAMP('2024-11-24 15:08:00', 'YYYY-MM-DD HH24:MI:SS'),   2, 25, 50, 'Medium', 'None' );  
 INSERT INTO PostedReview VALUES (102, 4, 'Pretty good, but a bit sweet.', 7.49, 'bob@gmail.com',   TO_TIMESTAMP('2024-11-02 13:00:00', 'YYYY-MM-DD HH24:MI:SS'),   2, 50, 75, 'Large', 'Grass Jelly' );  
 INSERT INTO PostedReview VALUES (103, 3, 'Too bitter for my taste.', 5.99, 'cindy@gmail.com',   TO_TIMESTAMP('2024-11-03 10:45:00', 'YYYY-MM-DD HH24:MI:SS'),   3, 0, 0, 'Small', 'None' );  
 INSERT INTO PostedReview VALUES (104, 5, 'Love the cream top!', 8.25, 'emma@gmail.com',   TO_TIMESTAMP('2024-11-04 16:10:00', 'YYYY-MM-DD HH24:MI:SS'),   4, 75, 100, 'Medium', 'Aloe' );  
@@ -191,7 +206,11 @@ CREATE TABLE Earn (
 );
 
 
-INSERT INTO Earn VALUES ('alice@gmail.com', 'Reviewer Lv1', 0);
+INSERT INTO Earn VALUES ('alice@gmail.com', 'Reviewer Lv1', 1);
+INSERT INTO Earn VALUES ('alice@gmail.com', 'Bubble Lover', 1);
+INSERT INTO Earn VALUES ('alice@gmail.com', 'Trend Setter', 0);
+INSERT INTO Earn VALUES ('alice@gmail.com', 'Supporter', 1);
+INSERT INTO Earn VALUES ('alice@gmail.com', 'Early Bird', 0);
 INSERT INTO Earn VALUES ('bob@gmail.com', 'Bubble Lover', 1);
 INSERT INTO Earn VALUES ('cindy@gmail.com', 'Trend Setter', 0);
 INSERT INTO Earn VALUES ('david@gmail.com', 'Supporter', 1);
