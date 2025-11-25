@@ -44,16 +44,7 @@ app.get('/', (req, res) => {
 // mount the router
 app.use('/', appController);
 app.use('/', usersController);
-
-// //testing
-// async function test() {
-//     const response = await fetch('/user-badges', {
-//         method: 'GET'
-//     });
-//     const responseData = await response.json();
-//     console.log(responseData);
-// }
-
+app.use('/', badgesController);
 
 // ----------------------------------------------------------
 // Starting the server
