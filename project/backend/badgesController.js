@@ -22,36 +22,36 @@ router.get('/customer-badges', async (req, res) => {
 });
 
 router.get('/reviewers-1', async (req, res) => {
-    const names = await badgesService.fetchReviewersAndUpdateEarn();
-    if (names) {
-        console.log(names);
-        res.json({success: true, names: names});
+    const data = await badgesService.fetchReviewersAndUpdateEarn();
+    if (data) {
+        console.log(data);
+        res.json({success: true, names: data.nicknames, newEarns: data.earns});
     } else {
         res.json({success: false, message: "Failed to fetch reviewers"});
     }
 });
 
 router.get('/top-reactors', async (req, res) => {
-    const names = await badgesService.fetchTopReactorsAndUpdateEarn();
-    if (names) {
-        console.log(names);
-        res.json({success: true, names: names});
+    const data = await badgesService.fetchTopReactorsAndUpdateEarn();
+    if (data) {
+        console.log(data);
+        res.json({success: true, names: data.nicknames, newEarns: data.earns});
     } else {
         res.json({success: false, message: "Failed to fetch top reactors"});
     }
 });
 
 router.get('/top-achievers', async (req, res) => {
-    const names = await badgesService.fetchTopAchieversAndUpdateEarn();
-    if (names) {
-        console.log(names);
-        res.json({success: true, names: names});
+    const data = await badgesService.fetchTopAchieversAndUpdateEarn();
+    if (data) {
+        console.log(data);
+        res.json({success: true, names: data.nicknames, newEarns: data.earns});
     } else {
         res.json({success: false, message: "Failed to fetch top achievers"});
     }
 });
 
-
+module.exports = router;
 
 
 

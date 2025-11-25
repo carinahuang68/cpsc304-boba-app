@@ -35,6 +35,7 @@ async function fetchEarnedBadgesByNickname(nickname) {
 
 async function updateEarnTable(bname, emails) {
     return await withOracleDB(async (connection) => {
+        const earns = []
         for (const email of emails) {
             try {
                 await connection.execute(
@@ -42,11 +43,12 @@ async function updateEarnTable(bname, emails) {
                     { email, bname },
                     { autoCommit: true }
                 );
+                earns.push({email, bname});
             } catch (e) {
                 console.log('Error inserting:', e.message);
             }
         }
-        return true;
+        return earns;
     }).catch(() => {
         return false;
     });
@@ -54,9 +56,9 @@ async function updateEarnTable(bname, emails) {
 
 async function updateEarnAndGetNicknames(bname, res) {
     const emails = res.rows.map(row => row.EMAIL);
-    await updateEarnTable(bname, emails);
+    const earns = await updateEarnTable(bname, emails);
     const nicknames = res.rows.map(row => row.NICKNAME);
-    return nicknames; 
+    return {nicknames, earns}; 
 }
 
 async function fetchReviewersAndUpdateEarn() {
