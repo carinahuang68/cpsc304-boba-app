@@ -28,7 +28,8 @@ async function fetchEarnedBadgesByNickname(nickname) {
         );
         const bnames = result.rows.map(row => row.BNAME);
         return bnames;
-    }).catch(() => {
+    }).catch(err => {
+        console.log(err);
         return false;
     });
 }
@@ -43,6 +44,8 @@ async function updateEarnTable(bname, emails) {
                     { email, bname },
                     { autoCommit: true }
                 );
+                console.log("email: " + email);
+                console.log('bname' + bname);
                 earns.push({email, bname});
             } catch (e) {
                 console.log('Error inserting:', e.message);
@@ -58,6 +61,7 @@ async function updateEarnAndGetNicknames(bname, res) {
     const emails = res.rows.map(row => row.EMAIL);
     const earns = await updateEarnTable(bname, emails);
     const nicknames = res.rows.map(row => row.NICKNAME);
+    console.log(nicknames);
     return {nicknames, earns}; 
 }
 
@@ -69,6 +73,7 @@ async function fetchReviewersAndUpdateEarn() {
              {},
              { outFormat: oracledb.OUT_FORMAT_OBJECT }
         );
+        console.log("Reviewers: " + res);
         return await updateEarnAndGetNicknames('Reviewer Lv1', res);
     }).catch(() => {
         return false;
@@ -92,6 +97,7 @@ async function fetchTopReactorsAndUpdateEarn() {
             {},
             { outFormat: oracledb.OUT_FORMAT_OBJECT }
         );
+        console.log("Reactors: " + res);
         return await updateEarnAndGetNicknames('Top Reactor', res);
     }).catch(() => {
         return false;
@@ -111,6 +117,7 @@ async function fetchTopAchieversAndUpdateEarn() {
             {},
             { outFormat: oracledb.OUT_FORMAT_OBJECT }
         );
+        console.log("Achievers: " + res.rows);
         return await updateEarnAndGetNicknames('Top Achiever', res);
     }).catch(() => {
         return false;
@@ -124,3 +131,4 @@ module.exports = {
     fetchTopReactorsAndUpdateEarn,
     fetchTopAchieversAndUpdateEarn
 }
+

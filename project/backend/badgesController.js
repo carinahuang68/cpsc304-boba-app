@@ -1,6 +1,6 @@
 const express = require('express');
 const badgesService = require('./badgesService');
-const router = require('./appController');
+const router = express.Router();
 
 router.get('/user-badges', async (req, res) => {
     if (req.session.user) {
@@ -12,16 +12,15 @@ router.get('/user-badges', async (req, res) => {
 });
 
 router.get('/customer-badges', async (req, res) => {
-    const badges = await badgesService.fetchEarnedBadgesByNickname(req.body.name);
+    const badges = await badgesService.fetchEarnedBadgesByNickname(req.query.name);
     if (badges) {
-        console.log(badges);
         res.json({success: true, badges: badges});
     } else {
         res.json({success: false, message: "Failed to fetch badges"})
     }
 });
 
-router.get('/reviewers-1', async (req, res) => {
+router.get('/reviewers1', async (req, res) => {
     const data = await badgesService.fetchReviewersAndUpdateEarn();
     if (data) {
         console.log(data);

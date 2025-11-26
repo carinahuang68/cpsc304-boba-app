@@ -1,40 +1,6 @@
 // backend/reviewsService.js
 const oracledb = require('oracledb');
-const loadEnvFile = require('../utils/envUtil');
-const env = loadEnvFile('./.env');
-
-const dbConfig = {
-    user: env.ORACLE_USER,
-    password: env.ORACLE_PASS,
-    connectString: `${env.ORACLE_HOST}:${env.ORACLE_PORT}/${env.ORACLE_DBNAME}`,
-    poolMin: 1,
-    poolMax: 3,
-    poolIncrement: 1,
-    poolTimeout: 60
-};
-
-// start pool once
-async function initPool() {
-    try {
-        await oracledb.createPool(dbConfig);
-        console.log('reviewsService: connection pool started');
-    } catch (err) {
-        console.error('reviewsService: pool init error:', err.message);
-    }
-}
-initPool();
-
-async function withOracleDB(action) {
-    let conn;
-    try {
-        conn = await oracledb.getConnection();
-        return await action(conn);
-    } finally {
-        if (conn) {
-            try { await conn.close(); } catch { }
-        }
-    }
-}
+const { withOracleDB } = require('./db');
 
 // ---------- INSERT REVIEW ----------
 
