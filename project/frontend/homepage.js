@@ -1,67 +1,143 @@
 document.addEventListener('DOMContentLoaded', () => {
-  const reviewsList = document.getElementById('reviewsList');
-  const loadMoreBtn = document.getElementById('loadMore');
+    const reviewsList = document.getElementById('reviewsList');
+    const loadMoreBtn = document.getElementById('loadMore');
 
-  const shopFilter = document.getElementById('f-shop');
-  const drinkFilter = document.getElementById('f-drink');
-  const ratingFilter = document.getElementById('f-rating');
-  const applyFiltersBtn = document.getElementById('applyFilters');
+    const shopFilter = document.getElementById('f-shop');
+    const drinkFilter = document.getElementById('f-drink');
+    const ratingFilter = document.getElementById('f-rating');
+    const applyFiltersBtn = document.getElementById('applyFilters');
 
-  const reviewForm = document.getElementById('reviewForm');
-  const postStatus = document.getElementById('postStatus');
-  const cancelPostBtn = document.getElementById('cancelPost');
-  const postFormSection = document.getElementById('postForm');
+    const reviewForm = document.getElementById('reviewForm');
+    const postStatus = document.getElementById('postStatus');
+    const cancelPostBtn = document.getElementById('cancelPost');
+    const postFormSection = document.getElementById('postForm');
 
-  if (!reviewsList) return;
-  if (loadMoreBtn) loadMoreBtn.style.display = 'none'; // not using pagination
+    const shopSelect = document.getElementById('shopInput');
+    const drinkSelect = document.getElementById('drinkInput');
 
-  // ---------- helper: nice date format ----------
-  function formatDate(dt) {
-    try {
-      const d = new Date(dt);
-      if (isNaN(d)) return '';
-      return d.toLocaleString('en-US', {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
-      });
-    } catch {
-      return '';
+    if (!reviewsList) return;
+    if (loadMoreBtn) loadMoreBtn.style.display = 'none';
+
+    // ---------- load shops into dropdown ----------
+    async function loadShops() {
+        if (!shopSelect) return;
+        try {
+            const res = await fetch('/reviews/shops');
+            if (!res.ok) {
+                console.error('Failed to load shops');
+                return;
+            }
+            const shops = await res.json(); // array of strings
+
+            // clear existing options
+            shopSelect.innerHTML = '<option value="">Select a shop</option>';
+
+            shops.forEach((name) => {
+                const opt = document.createElement('option');
+                opt.value = name;
+                opt.textContent = name;
+                shopSelect.appendChild(opt);
+            });
+
+            // disable drink select until a shop is chosen
+            if (drinkSelect) {
+                drinkSelect.innerHTML = '<option value="">Select a shop first</option>';
+                drinkSelect.disabled = true;
+            }
+        } catch (err) {
+            console.error('Error loading shops:', err);
+        }
     }
-  }
 
-  // ---------- helper: render reviews ----------
-  function renderReviews(rows, emptyMsg) {
-    if (!rows || rows.length === 0) {
-      reviewsList.innerHTML = `<p>${emptyMsg}</p>`;
-      return;
+    // ---------- load drinks for a given shop into dropdown ----------
+    async function loadDrinksForShop(shopName) {
+        if (!drinkSelect) return;
+        if (!shopName) {
+            drinkSelect.innerHTML = '<option value="">Select a shop first</option>';
+            drinkSelect.disabled = true;
+            return;
+        }
+        try {
+            const params = new URLSearchParams({ shopName });
+            const res = await fetch(`/reviews/drinks?${params.toString()}`);
+            if (!res.ok) {
+                console.error('Failed to load drinks');
+                return;
+            }
+            const drinks = await res.json(); // array of strings
+
+            drinkSelect.innerHTML = '<option value="">Select a drink</option>';
+            drinks.forEach((name) => {
+                const opt = document.createElement('option');
+                opt.value = name;
+                opt.textContent = name;
+                drinkSelect.appendChild(opt);
+            });
+            drinkSelect.disabled = false;
+        } catch (err) {
+            console.error('Error loading drinks:', err);
+        }
     }
-    reviewsList.innerHTML = '';
-    rows.forEach(r => {
-      const nickname = r.NICKNAME || r.nickname;
-      const email = r.POST_EMAIL || r.post_email;
-      const displayName = nickname || email || 'Unknown user';
 
-      const drinkName = r.DRINKNAME || r.drinkName;
-      const shopName = r.SHOPNAME || r.shopName;
-      const rating = r.RATING || r.rating;
+    // when shop changes, reload drinks
+    if (shopSelect && drinkSelect) {
+        shopSelect.addEventListener('change', () => {
+            const shopName = shopSelect.value;
+            loadDrinksForShop(shopName);
+        });
+    }
 
-      const reviewText = r.REVIEWCOMMENT || r.reviewComment;
+    // initial load of shops on page load
+    loadShops();
 
-      const iceLevel = r.ICELEVEL ?? r.iceLevel;
-      const sugarLevel = r.SUGARLEVEL ?? r.sugarLevel;
-      const drinkSize = r.DRINKSIZE || r.drinkSize;
-      const extraTopping = r.EXTRATOPPING || r.extraTopping;
-      const price = r.PRICE ?? r.price;
 
-      const postDate = r.POSTDATE || r.postDate;
-      const formattedDate = postDate ? formatDate(postDate) : '';
+    // ---------- helper: nice date format ----------
+    function formatDate(dt) {
+        try {
+            const d = new Date(dt);
+            if (isNaN(d)) return '';
+            return d.toLocaleString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        } catch {
+            return '';
+        }
+    }
 
-      const card = document.createElement('div');
-      card.className = 'review-card';
-      card.innerHTML = `
+    // ---------- helper: render reviews ----------
+    function renderReviews(rows, emptyMsg) {
+        if (!rows || rows.length === 0) {
+            reviewsList.innerHTML = `<p>${emptyMsg}</p>`;
+            return;
+        }
+        reviewsList.innerHTML = '';
+        rows.forEach(r => {
+            const nickname = r.NICKNAME || r.nickname;
+            const email = r.POST_EMAIL || r.post_email;
+            const displayName = nickname || email || 'Unknown user';
+
+            const drinkName = r.DRINKNAME || r.drinkName;
+            const shopName = r.SHOPNAME || r.shopName;
+            const rating = r.RATING || r.rating;
+
+            const reviewText = r.REVIEWCOMMENT || r.reviewComment;
+
+            const iceLevel = r.ICELEVEL ?? r.iceLevel;
+            const sugarLevel = r.SUGARLEVEL ?? r.sugarLevel;
+            const drinkSize = r.DRINKSIZE || r.drinkSize;
+            const extraTopping = r.EXTRATOPPING || r.extraTopping;
+            const price = r.PRICE ?? r.price;
+
+            const postDate = r.POSTDATE || r.postDate;
+            const formattedDate = postDate ? formatDate(postDate) : '';
+
+            const card = document.createElement('div');
+            card.className = 'review-card';
+            card.innerHTML = `
         <div class="review-header">
           <strong>${displayName}</strong>
           reviewed <em>${drinkName}</em>
@@ -84,88 +160,95 @@ document.addEventListener('DOMContentLoaded', () => {
           </small>
         </div>
       `;
-      reviewsList.appendChild(card);
-    });
-  }
-
-  // ---------- load reviews with current simple filters ----------
-  async function loadReviewsFromFilters() {
-    reviewsList.innerHTML = '<p>Loading reviews...</p>';
-
-    const params = new URLSearchParams();
-    if (shopFilter && shopFilter.value.trim() !== '') {
-      params.append('shopName', shopFilter.value.trim());
-    }
-    if (drinkFilter && drinkFilter.value.trim() !== '') {
-      params.append('drinkName', drinkFilter.value.trim());
-    }
-    if (ratingFilter && ratingFilter.value !== '') {
-      params.append('rating', ratingFilter.value);
-    }
-
-    const url = params.toString()
-      ? `/reviews/search?${params.toString()}`
-      : '/reviews/search';
-
-    try {
-      const res = await fetch(url);
-      if (!res.ok) {
-        reviewsList.innerHTML = '<p>Error loading reviews.</p>';
-        return;
-      }
-      const data = await res.json();
-      renderReviews(data, 'No reviews match these filters.');
-    } catch {
-      reviewsList.innerHTML = '<p>Error loading reviews (network).</p>';
-    }
-  }
-
-  if (applyFiltersBtn) {
-    applyFiltersBtn.addEventListener('click', () => {
-      loadReviewsFromFilters();
-    });
-  }
-
-  // ---------- post review ----------
-  if (reviewForm && postStatus) {
-    reviewForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-
-      const data = {
-        shopName: document.getElementById('shopInput').value,
-        drinkName: document.getElementById('drinkInput').value,
-        rating: parseInt(document.getElementById('ratingInput').value),
-        reviewComment: document.getElementById('textInput').value
-      };
-
-      try {
-        const res = await fetch('/reviews/insert', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(data)
+            reviewsList.appendChild(card);
         });
-        const result = await res.json();
-        postStatus.textContent = result.success ? 'Review posted!' : 'Error posting review';
+    }
 
-        if (result.success) {
-          reviewForm.reset();
-          // reload using current filters
-          loadReviewsFromFilters();
+    // ---------- load reviews with current simple filters ----------
+    async function loadReviewsFromFilters() {
+        reviewsList.innerHTML = '<p>Loading reviews...</p>';
+
+        const params = new URLSearchParams();
+        if (shopFilter && shopFilter.value.trim() !== '') {
+            params.append('shopName', shopFilter.value.trim());
         }
-      } catch {
-        postStatus.textContent = 'Network error posting review.';
-      }
-    });
-  }
+        if (drinkFilter && drinkFilter.value.trim() !== '') {
+            params.append('drinkName', drinkFilter.value.trim());
+        }
+        if (ratingFilter && ratingFilter.value !== '') {
+            params.append('rating', ratingFilter.value);
+        }
 
-  if (cancelPostBtn && reviewForm && postStatus && postFormSection) {
-    cancelPostBtn.addEventListener('click', () => {
-      postFormSection.setAttribute('aria-hidden', 'true');
-      reviewForm.reset();
-      postStatus.textContent = '';
-    });
-  }
+        const url = params.toString()
+            ? `/reviews/search?${params.toString()}`
+            : '/reviews/search';
 
-  // ---------- initial load: no filters → latest 10 ----------
-  loadReviewsFromFilters();
+        try {
+            const res = await fetch(url);
+            if (!res.ok) {
+                reviewsList.innerHTML = '<p>Error loading reviews.</p>';
+                return;
+            }
+            const data = await res.json();
+            renderReviews(data, 'No reviews match these filters.');
+        } catch {
+            reviewsList.innerHTML = '<p>Error loading reviews (network).</p>';
+        }
+    }
+
+    if (applyFiltersBtn) {
+        applyFiltersBtn.addEventListener('click', () => {
+            loadReviewsFromFilters();
+        });
+    }
+
+    // ---------- post review ----------
+    if (reviewForm && postStatus) {
+        reviewForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const data = {
+                shopName: document.getElementById('shopInput').value,
+                drinkName: document.getElementById('drinkInput').value,
+                rating: parseInt(document.getElementById('ratingInput').value),
+                reviewComment: document.getElementById('textInput').value,
+
+                // ↓ NEW FIELDS
+                price: parseFloat(document.getElementById('priceInput').value) || undefined,
+                iceLevel: parseInt(document.getElementById('iceInput').value) || undefined,
+                sugarLevel: parseInt(document.getElementById('sugarInput').value) || undefined,
+                drinkSize: document.getElementById('sizeInput').value,
+                extraTopping: document.getElementById('toppingInput').value || undefined,
+            };
+
+            try {
+                const res = await fetch('/reviews/insert', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await res.json();
+                postStatus.textContent = result.success ? 'Review posted!' : 'Error posting review';
+
+                if (result.success) {
+                    reviewForm.reset();
+                    // reload using current filters
+                    loadReviewsFromFilters();
+                }
+            } catch {
+                postStatus.textContent = 'Network error posting review.';
+            }
+        });
+    }
+
+    if (cancelPostBtn && reviewForm && postStatus && postFormSection) {
+        cancelPostBtn.addEventListener('click', () => {
+            postFormSection.setAttribute('aria-hidden', 'true');
+            reviewForm.reset();
+            postStatus.textContent = '';
+        });
+    }
+
+    // ---------- initial load: no filters → latest 10 ----------
+    loadReviewsFromFilters();
 });

@@ -13,7 +13,8 @@
       <a href="/homepage.html">Home</a>
       <a href="/shops.html">Shops</a>
       <a href="/badges.html">Badges</a>
-      <a href="/profile.html">Profile</a>
+      <a href="/customerProfile.html">Profile (Customer)</a>
+      <a href="/shopOwnerProfile.html">Profile (Shop Owner)</a>
     </div>
   </nav>
 
@@ -21,9 +22,73 @@
 
       <main class="container">
 
-    <!-- Filters -->
+    <!-- Post a review -->
+    <section id="postForm" class="postform" aria-hidden="true">
+      <h2>Post a Review</h2>
+      <form id="reviewForm">
+        <label>Shop:
+          <select id="shopInput" required>
+            <option value="">Select a shop</option>
+          </select>
+        </label>
+
+        <label>Drink:
+          <select id="drinkInput" required disabled>
+            <option value="">Select a shop first</option>
+          </select>
+        </label>
+
+
+        <label>Rating:
+          <select id="ratingInput">
+            <option value="5">5</option>
+            <option value="4">4</option>
+            <option value="3">3</option>
+            <option value="2">2</option>
+            <option value="1">1</option>
+          </select>
+        </label>
+
+        <label>Price:
+          <input id="priceInput" type="number" step="0.01" min="0" />
+        </label>
+
+        <label>Ice level (0–100):
+          <input id="iceInput" type="number" min="0" max="100" />
+        </label>
+
+        <label>Sugar level (0–100):
+          <input id="sugarInput" type="number" min="0" max="100" />
+        </label>
+
+        <label>Size:
+          <select id="sizeInput">
+            <option value="Small">Small</option>
+            <option value="Medium" selected>Medium</option>
+            <option value="Large">Large</option>
+          </select>
+        </label>
+
+        <label>Extra topping:
+          <input id="toppingInput" />
+        </label>
+
+        <label>Text:
+          <textarea id="textInput" rows="3"></textarea>
+        </label>
+
+        <div class="form-actions">
+          <button type="submit" class="btn primary">Submit</button>
+          <button type="button" id="cancelPost" class="btn">Cancel</button>
+        </div>
+
+        <div id="postStatus" class="status"></div>
+      </form>
+    </section>
+
+    <!-- Search Filters -->
     <section id="filtersSection" aria-label="Filters">
-      <h2>Filters</h2>
+      <h2>Search Filters</h2>
       <p>Leave fields blank to ignore them. Filled fields are combined with AND.</p>
 
       <div class="filters">
@@ -51,41 +116,6 @@
 
         <button id="applyFilters" class="btn">Apply filters</button>
       </div>
-    </section>
-
-    <!-- Write a review -->
-    <section id="postForm" class="postform" aria-hidden="true">
-      <h2>Write a Review</h2>
-      <form id="reviewForm">
-        <label>Shop (name or id):
-          <input id="shopInput" required />
-        </label>
-
-        <label>Drink:
-          <input id="drinkInput" required />
-        </label>
-
-        <label>Rating:
-          <select id="ratingInput">
-            <option value="5">5</option>
-            <option value="4">4</option>
-            <option value="3">3</option>
-            <option value="2">2</option>
-            <option value="1">1</option>
-          </select>
-        </label>
-
-        <label>Text:
-          <textarea id="textInput" rows="3"></textarea>
-        </label>
-
-        <div class="form-actions">
-          <button type="submit" class="btn primary">Submit</button>
-          <button type="button" id="cancelPost" class="btn">Cancel</button>
-        </div>
-
-        <div id="postStatus" class="status"></div>
-      </form>
     </section>
 
     <!-- Reviews list -->
