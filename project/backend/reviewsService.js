@@ -136,9 +136,9 @@ async function getDrinksForShop(shopName) {
 
 // ---------- SELECTION with AND (search filters) ----------
 
-async function searchReviews({ rating = null, shopName = '', drinkName = '' } = {}) {
+async function searchReviews({ rating = null, shopName = null, drinkName = null } = {}) {
     return await withOracleDB(async (connection) => {
-        let sql = `
+        const sql = `
             SELECT
                 pr.reviewID,
                 pr.rating,
@@ -149,57 +149,32 @@ async function searchReviews({ rating = null, shopName = '', drinkName = '' } = 
                 pr.drinkSize,
                 pr.extraTopping,
                 pr.postDate,
-                c.email    AS post_email,
-                c.nickname AS nickname,
+                c.email       AS post_email,
+                c.nickname,
                 d.drinkName,
                 d.shopName
             FROM PostedReview pr
-                JOIN Drink d   ON pr.drinkID = d.drinkID
+                JOIN Drink    d ON pr.drinkID    = d.drinkID
                 JOIN Customer c ON pr.post_email = c.email
-            WHERE 1 = 1
-            `;
-
-        const binds = {};
-
-        // rating = ?
-        if (rating !== null && rating !== undefined && rating !== '') {
-            sql += ` AND pr.rating = :rating`;
-            binds.rating = rating;
-        }
-
-        // shopName contains (case-insensitive)
-        if (shopName && shopName.trim() !== '') {
-            sql += ` AND UPPER(d.shopName) LIKE UPPER(:shopName)`;
-            binds.shopName = `%${shopName.trim()}%`;
-        }
-
-        // drinkName contains (case-insensitive)
-        if (drinkName && drinkName.trim() !== '') {
-            sql += ` AND UPPER(d.drinkName) LIKE UPPER(:drinkName)`;
-            binds.drinkName = `%${drinkName.trim()}%`;
-        }
-
-        sql += `
+            WHERE
+                    ( :rating    IS NULL OR pr.rating       = :rating )
+                AND ( :shopName  IS NULL OR UPPER(d.shopName)  LIKE UPPER(:shopName) )
+                AND ( :drinkName IS NULL OR UPPER(d.drinkName) LIKE UPPER(:drinkName) )
             ORDER BY pr.postDate DESC
             FETCH NEXT 20 ROWS ONLY
             `;
+
+        const binds = {
+            rating: rating ?? null,
+            shopName: shopName ? `%${shopName}%` : null,
+            drinkName: drinkName ? `%${drinkName}%` : null,
+        };
 
         const result = await connection.execute(sql, binds, {
             outFormat: oracledb.OUT_FORMAT_OBJECT,
         });
 
-        console.log(
-            'DEBUG searchReviews SQL:',
-            sql,
-            'binds=',
-            binds,
-            'rows=',
-            result.rows.length
-        );
         return result.rows;
-    }).catch((err) => {
-        console.error('searchReviews error:', err);
-        return [];
     });
 }
 
