@@ -1,6 +1,6 @@
 const express = require('express');
 const badgesService = require('./badgesService');
-const router = require('./appController');
+const router = express.Router();
 
 router.get('/user-badges', async (req, res) => {
     if (req.session.user) {
