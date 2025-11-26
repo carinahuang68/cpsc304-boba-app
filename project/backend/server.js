@@ -11,62 +11,46 @@ const usersController = require('./usersController');
 const badgesController = require('./badgesController');
 
 // Load environment variables from .env file
+// Ensure your .env file has the required database credentials.
 const loadEnvFile = require('../utils/envUtil');
 const envVariables = loadEnvFile('./.env');
 
 const app = express();
-const PORT = envVariables.PORT || 65534; // Adjust the PORT if needed
+const PORT = envVariables.PORT || 65534;  // Adjust the PORT if needed (e.g., if you encounter a "port already occupied" error)
 
-// -------------------- MIDDLEWARE --------------------
-
-// Serve static files from frontend
+// Middleware setup
+// app.use(express.static('../frontend'));  // Serve static files from the 'public' directory
 app.use(express.static(path.join(__dirname, '../frontend')));
-
-// Body parsing
 app.use(express.urlencoded({ extended: true }));
-app.use(express.json()); // Parse incoming JSON payloads
+app.use(express.json());             // Parse incoming JSON payloads
 
-// Session handling:
-// - If express-session is available, use below configuration
-// - Otherwise use dummy session
-if (session) {
-    app.use(session({
-        secret: 'secret_key',
-        resave: false,
-        saveUninitialized: false,
-        cookie: {
-            secure: false,
-            sameSite: 'lax',
-            maxAge: 1000 * 60 * 60 // 1 hour
-        }
-    }));
-} else {
-    // Dummy session
-    app.use((req, res, next) => {
-        if (!req.session) {
-            req.session = {};
-        }
-        next();
-    });
-}
+// adds a session object to every req
+app.use(session({
+    secret: 'secret_key',
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+        secure: false,      
+        sameSite: 'lax',   
+        maxAge: 1000 * 60 * 60 // 1 hour
+    }
+    
+}));
 
-// -------------------- ROUTES --------------------
-
-// Root: login page
+// If you prefer some other file as default page other than 'index.html',
+//      you can adjust and use the bellow line of code to
+//      route to send 'DEFAULT_FILE_NAME.html' as default for root URL
 app.get('/', (req, res) => {
     res.sendFile(path.resolve(__dirname, '../frontend/badges.html'));
 });
 
-// Homepage
+// NOTE: Belina added this route for homepage
 app.get('/homepage', (req, res) => {
     res.sendFile(path.resolve(__dirname, '../frontend/homepage.html'));
 });
 
-// -------------------- CONTROLLERS --------------------
-
+// mount the router
 // NOTE: Belina removed this line: app.use('/', appController);
-
-// Mount user-related routes
 app.use('/', usersController);
 app.use('/', badgesController);
 
@@ -80,3 +64,4 @@ app.use('/', reviewsController);
 app.listen(PORT, () => {
     console.log(`Server running at http://localhost:${PORT}/`);
 });
+
