@@ -3,8 +3,79 @@ let updated = 0;
 window.onload = function () {
     console.log('successfully loaded!');
     document.getElementById('search').addEventListener('submit', searchBadge);
+    setUpBadges();
 }
 
+const badges = [
+    {
+        bname: "Reviewer Lv1",
+        criteria: "Wrote first review",
+        path: "/reviewers1"
+    },
+    {
+        bname: "Top Reactor",
+        criteria: "Reacted to all reviews",
+        path: "/top-reactors"
+    },
+    {
+        bname: "Top Achiever",
+        criteria: "Earned the most number of badges",
+        path: "/top-achievers"
+    }
+]
+
+async function setUpBadges() {
+    const badgeList = document.getElementById('badge-list');
+    
+    for (let badge of badges) {
+        const div = document.createElement('div');
+        div.classList.add('pt-4');
+        const bname = document.createElement('h2');
+        bname.textContent = badge.bname;
+        const criteria = document.createElement('p');
+        criteria.textContent = badge.criteria;
+        const button = document.createElement('button');
+        button.className = 'btn btn-info btn-sm';
+        button.textContent = 'Get Achievers';
+        button.addEventListener('click', () => {
+            fetchAndDisplayAchievers(badge.path, criteria);
+            button.classList.add('d-none');
+        })
+        div.append(bname, criteria, button);
+        badgeList.append(div);
+    }
+}
+
+async function fetchAndDisplayAchievers(path, element) {
+    console.log(path);
+    const response = await fetch(path, {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json'
+        }
+    })
+    const responseData = await response.json();
+    const nextElement = element.nextElementSibling;
+    if (nextElement && (nextElement.tagName === 'UL' || nextElement.tagName === 'P')) {
+        nextElement.remove();
+        console.log('item has been removed');
+    }
+    if (responseData.names.length == 0) {
+        const message = document.createElement("p");
+        message.classList.add('text-danger');
+        message.textContent = "No achievers found. Be the first!"
+        element.after(message);
+    } else {
+        const newList = document.createElement('ul');
+        responseData.names.forEach(name => {
+            const item = document.createElement('li');
+            item.textContent = name;
+            newList.append(item);
+        });
+        element.after(newList);
+    }
+    
+}
 
 async function searchBadge(e) {
     e.preventDefault();

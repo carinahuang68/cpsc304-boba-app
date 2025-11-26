@@ -20,7 +20,7 @@ router.get('/customer-badges', async (req, res) => {
     }
 });
 
-router.get('/reviewers-1', async (req, res) => {
+router.get('/reviewers1', async (req, res) => {
     const data = await badgesService.fetchReviewersAndUpdateEarn();
     if (data) {
         console.log(data);
