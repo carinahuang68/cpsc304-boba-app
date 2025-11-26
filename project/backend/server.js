@@ -10,6 +10,9 @@ const reviewsController = require('./reviewsController');
 const usersController = require('./usersController');
 const badgesController = require('./badgesController');
 
+//Christine added below:
+const shopsController = require('./shopsController');
+
 // Load environment variables from .env file
 // Ensure your .env file has the required database credentials.
 const loadEnvFile = require('../utils/envUtil');
@@ -57,7 +60,8 @@ app.use('/', badgesController);
 // NOTE: Belina added this line:
 app.use('/', reviewsController);
 
-
+//Christine added this line:
+app.use('/', shopsController);
 
 // ----------------------------------------------------------
 // Starting the server
