@@ -8,6 +8,7 @@ const session = require('express-session');
 // NOTE: Belina added this line:
 const reviewsController = require('./reviewsController');
 const usersController = require('./usersController');
+const badgesController = require('./badgesController');
 
 // Load environment variables from .env file
 // Ensure your .env file has the required database credentials.
@@ -40,7 +41,7 @@ app.use(session({
 //      you can adjust and use the bellow line of code to
 //      route to send 'DEFAULT_FILE_NAME.html' as default for root URL
 app.get('/', (req, res) => {
-    res.sendFile(path.resolve(__dirname, '../frontend/login.html'));
+    res.sendFile(path.resolve(__dirname, '../frontend/badges.html'));
 });
 
 // NOTE: Belina added this route for homepage
@@ -51,17 +52,12 @@ app.get('/homepage', (req, res) => {
 // mount the router
 // NOTE: Belina removed this line: app.use('/', appController);
 app.use('/', usersController);
+app.use('/', badgesController);
+
 // NOTE: Belina added this line:
 app.use('/', reviewsController);
 
-// //testing
-// async function test() {
-//     const response = await fetch('/user-badges', {
-//         method: 'GET'
-//     });
-//     const responseData = await response.json();
-//     console.log(responseData);
-// }
+
 
 // ----------------------------------------------------------
 // Starting the server

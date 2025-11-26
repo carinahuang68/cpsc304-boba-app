@@ -25,11 +25,18 @@ async function fetchAndDisplayBadges() {
         method: 'GET'
     });
     const responseData = await response.json();
+    console.log(responseData.badges);
     responseData.badges.forEach((badge) => {
         const item = document.createElement("li");
         item.innerText = badge.BNAME + " - " + badge.CRITERIA;
         badgeList.append(item);
     })
+
+    if (responseData.badges.length === 0) {
+        console.log('no badges!');
+        const msg = document.getElementById('no-badge');
+        msg.classList.remove('d-none');
+    }
 }
 
 async function fetchAndDisplayNumReviews() {
