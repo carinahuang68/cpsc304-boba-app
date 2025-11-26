@@ -21,7 +21,8 @@ INSERT INTO Badge VALUES ('Bubble Lover', 'Reviewed 5 bubble teas');
 INSERT INTO Badge VALUES ('Trend Setter', 'Got 10 reactions on a review');
 INSERT INTO Badge VALUES ('Early Bird', 'Posted first morning review');
 INSERT INTO Badge VALUES ('Supporter', 'Reacted to 10 reviews');
-
+INSERT INTO Badge VALUES ('Top Reactor', 'Reacted to all reviews');
+INSERT INTO Badge VALUES ('Top Achiever', 'Earned the most number of badges');
 
 -- 2. Customer
 CREATE TABLE Customer (
@@ -192,13 +193,18 @@ INSERT INTO MadeReaction VALUES (102, 1, 'alice@gmail.com', 'Like');
 INSERT INTO MadeReaction VALUES (103, 1, 'emma@gmail.com', 'Laugh');
 INSERT INTO MadeReaction VALUES (104, 1, 'david@gmail.com', 'Wow');
 
+INSERT INTO MadeReaction VALUES (101, 3, 'emma@gmail.com', 'Laugh');
+INSERT INTO MadeReaction VALUES (102, 2, 'emma@gmail.com', 'Laugh');
+INSERT INTO MadeReaction VALUES (104, 2, 'emma@gmail.com', 'Love');
+INSERT INTO MadeReaction VALUES (105, 1, 'emma@gmail.com', 'Laugh');
+INSERT INTO MadeReaction VALUES (106, 1, 'emma@gmail.com', 'Laugh');
+
 
 -- 11. Earn
 CREATE TABLE Earn (
     email VARCHAR(50),
     bname VARCHAR(50),
     PRIMARY KEY (email, bname),
-    achieved CHAR(1) NOT NULL,
     FOREIGN KEY (email) REFERENCES Customer(email)
         ON DELETE CASCADE,
     FOREIGN KEY (bname) REFERENCES Badge(bname)
@@ -206,12 +212,11 @@ CREATE TABLE Earn (
 );
 
 
-INSERT INTO Earn VALUES ('alice@gmail.com', 'Reviewer Lv1', 1);
-INSERT INTO Earn VALUES ('alice@gmail.com', 'Bubble Lover', 1);
-INSERT INTO Earn VALUES ('alice@gmail.com', 'Trend Setter', 0);
-INSERT INTO Earn VALUES ('alice@gmail.com', 'Supporter', 1);
-INSERT INTO Earn VALUES ('alice@gmail.com', 'Early Bird', 0);
-INSERT INTO Earn VALUES ('bob@gmail.com', 'Bubble Lover', 1);
-INSERT INTO Earn VALUES ('cindy@gmail.com', 'Trend Setter', 0);
-INSERT INTO Earn VALUES ('david@gmail.com', 'Supporter', 1);
-INSERT INTO Earn VALUES ('emma@gmail.com', 'Early Bird', 0);
+INSERT INTO Earn VALUES ('alice@gmail.com', 'Reviewer Lv1');
+INSERT INTO Earn VALUES ('alice@gmail.com', 'Bubble Lover');
+INSERT INTO Earn VALUES ('alice@gmail.com', 'Supporter');
+INSERT INTO Earn VALUES ('bob@gmail.com', 'Bubble Lover');
+INSERT INTO Earn VALUES ('david@gmail.com', 'Supporter');
+INSERT INTO Earn VALUES ('david@gmail.com', 'Reviewer Lv1');
+INSERT INTO Earn VALUES ('david@gmail.com', 'Early Bird');
+

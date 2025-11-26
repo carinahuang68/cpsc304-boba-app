@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Badges</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="mb-4 alert alert-warning" role="alert">
+        Note: Click 'Get Achievers' to update badge progress before searching!
+    </div>
+    <form action="" id="search">
+        <label for="search-name">Search Badges by Nickname: </label>
+        <input type="text" id="search-name" required>
+        <button class="btn btn-primary btn-sm">confirm</button>
+    </form>
+    <div id="earn-msg" class="d-none text-danger">
+        No badge or user found
+    </div>
+    <div class="py-4 d-none" id="search-result">
+        <h3><span id="name"></span>'s Badges</h1>
+            <ul id="badges"></ul>
+            <button class="btn btn-secondary" id="close-btn">Close</button>
+    </div>
+
+    <div class="py-5">
+        <h1>All Badges</h1>
+        <div id="badge-list">
+
+        </div>
+        <!-- <div class="pt-4">
+            <h2>Reviewer Lv1</h2>
+            <p>Criteria: Wrote first review</p>
+            <button class="btn btn-info btn-sm">Get Achievers</button>
+        </div>
+        <div class="pt-4">
+            <h2>Top Reactor</h2>
+            <p>Criteria: Reacted to all reviews</p>
+            <button class="btn btn-info btn-sm">Get Achievers</button>
+        </div>
+        <div class="pt-4">
+            <h2>Top Achiever</h2>
+            <p>Criteria: Earned the most number of badges</p>
+            <button class="btn btn-info btn-sm">Get Achievers</button>
+        </div> -->
+    </div>
+
+
+    <script defer src="badges.js"></script>
+</body>
+
+</html>

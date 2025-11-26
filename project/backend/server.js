@@ -1,21 +1,14 @@
 const express = require('express');
 // NOTE: Belina removed this line: const appController = require('./appController');
 
-const path = require('path');
+const path = require("path");
+const session = require('express-session');
+require('./db');
 
-// Try to load express-session if available.
-// If not, fall back to a dummy session.
-let session = null;
-try {
-    session = require('express-session');
-    console.log('express-session loaded: real sessions enabled');
-} catch (e) {
-    console.warn('express-session not available, running with dummy sessions');
-}
-
-// Controllers
+// NOTE: Belina added this line:
 const reviewsController = require('./reviewsController');
 const usersController = require('./usersController');
+const badgesController = require('./badgesController');
 
 // Load environment variables from .env file
 const loadEnvFile = require('../utils/envUtil');
@@ -61,7 +54,7 @@ if (session) {
 
 // Root: login page
 app.get('/', (req, res) => {
-    res.sendFile(path.resolve(__dirname, '../frontend/login.html'));
+    res.sendFile(path.resolve(__dirname, '../frontend/badges.html'));
 });
 
 // Homepage
@@ -75,9 +68,12 @@ app.get('/homepage', (req, res) => {
 
 // Mount user-related routes
 app.use('/', usersController);
+app.use('/', badgesController);
 
-// Mount review-related routes
+// NOTE: Belina added this line:
 app.use('/', reviewsController);
+
+
 
 // ----------------------------------------------------------
 // Starting the server
