@@ -12,9 +12,8 @@ router.get('/user-badges', async (req, res) => {
 });
 
 router.get('/customer-badges', async (req, res) => {
-    const badges = await badgesService.fetchEarnedBadgesByNickname(req.body.name);
+    const badges = await badgesService.fetchEarnedBadgesByNickname(req.query.name);
     if (badges) {
-        console.log(badges);
         res.json({success: true, badges: badges});
     } else {
         res.json({success: false, message: "Failed to fetch badges"})

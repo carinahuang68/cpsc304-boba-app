@@ -28,7 +28,8 @@ async function fetchEarnedBadgesByNickname(nickname) {
         );
         const bnames = result.rows.map(row => row.BNAME);
         return bnames;
-    }).catch(() => {
+    }).catch(err => {
+        console.log(err);
         return false;
     });
 }
@@ -124,3 +125,4 @@ module.exports = {
     fetchTopReactorsAndUpdateEarn,
     fetchTopAchieversAndUpdateEarn
 }
+
