@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>BobaFinder — Home</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <nav class="topnav">
+    <div class="brand">BobaFinder</div>
+    <div class="navlinks">
+      <a href="/homepage.html">Home</a>
+      <a href="/shops.html">Shops</a>
+      <a href="/badges.html">Badges</a>
+      <a href="/profile.html">Profile</a>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <!-- Filters -->
+    <section id="filtersSection" aria-label="Filters">
+      <h2>Filters</h2>
+
+      <div id="conditionsContainer">
+        <!-- condition rows added here by JS -->
+      </div>
+
+      <div class="filters-actions">
+        <button type="button" id="addCondition" class="btn">Add condition</button>
+        <button type="button" id="runSelection" class="btn primary">Run filters</button>
+      </div>
+    </section>
+
+    <!-- Write a review -->
+    <section id="postForm" class="postform" aria-hidden="true">
+      <h2>Write a Review</h2>
+      <form id="reviewForm">
+        <label>Shop (name or id):
+          <input id="shopInput" required />
+        </label>
+
+        <label>Drink:
+          <input id="drinkInput" required />
+        </label>
+
+        <label>Rating:
+          <select id="ratingInput">
+            <option value="5">5</option>
+            <option value="4">4</option>
+            <option value="3">3</option>
+            <option value="2">2</option>
+            <option value="1">1</option>
+          </select>
+        </label>
+
+        <label>Text:
+          <textarea id="textInput" rows="3"></textarea>
+        </label>
+
+        <div class="form-actions">
+          <button type="submit" class="btn primary">Submit</button>
+          <button type="button" id="cancelPost" class="btn">Cancel</button>
+        </div>
+
+        <div id="postStatus" class="status"></div>
+      </form>
+    </section>
+
+    <!-- Reviews list -->
+    <section id="reviewsContainer">
+      <h2>Reviews</h2>
+      <div id="reviewsList" class="reviews-list">
+        <!-- review cards -->
+      </div>
+      <div id="loadMoreWrap">
+        <button id="loadMore" class="btn">Load more</button>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="/homepage.js"></script>
+</body>
+</html>

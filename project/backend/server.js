@@ -1,9 +1,12 @@
 const express = require('express');
-const appController = require('./appController');
+// NOTE: Belina removed this line: const appController = require('./appController');
+
 const path = require("path");
 const session = require('express-session');
 // const crypto = require('crypto');
 
+// NOTE: Belina added this line:
+const reviewsController = require('./reviewsController');
 const usersController = require('./usersController');
 const badgesController = require('./badgesController');
 
@@ -41,11 +44,20 @@ app.get('/', (req, res) => {
     res.sendFile(path.resolve(__dirname, '../frontend/badges.html'));
 });
 
+// NOTE: Belina added this route for homepage
+app.get('/homepage', (req, res) => {
+    res.sendFile(path.resolve(__dirname, '../frontend/homepage.html'));
+});
 
 // mount the router
-app.use('/', appController);
+// NOTE: Belina removed this line: app.use('/', appController);
 app.use('/', usersController);
 app.use('/', badgesController);
+
+// NOTE: Belina added this line:
+app.use('/', reviewsController);
+
+
 
 // ----------------------------------------------------------
 // Starting the server
