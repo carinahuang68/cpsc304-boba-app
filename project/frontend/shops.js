@@ -1,100 +1,118 @@
 async function loadShops() {
-    const res = await fetch('/shops');
-    const data = await res.json();
-    const table = document.getElementById("shopsTable");
-    table.innerHTML = data.map(r => `
-      <tr>
-        <td>${r.SHOPNAME}</td>
-        <td>
-          <button onclick="location.href='shopDetail.html?shopName=${r.SHOPNAME}'">
-            Detail
-          </button>
-        </td>
-        <td>
-          <button onclick="deleteShop('${r.SHOPNAME}')">
-            Delete
-          </button>
-        </td>
-      </tr>
-    `).join("");
-  }
-  
-  
-  async function deleteShop(name) {
-    await fetch('/shops/delete', {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ shopName: name })
+  try {
+    const res = await fetch("/shops");
+    if (!res.ok) throw new Error("Failed to load shops");
+
+    const shops = await res.json();
+    const body = document.getElementById("shopsTableBody");
+    body.innerHTML = "";
+
+    shops.forEach((s) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${s.shopName}</td>
+        <td><button class="detail-btn" data-shopid="${s.shopID}">Detail</button></td>
+        <td><button class="remove-btn danger" data-shopid="${s.shopID}">Remove</button></td>
+      `;
+      body.appendChild(tr);
     });
-    loadShops();
+
+    attachDetailHandlers();
+    attachRemoveHandlers();
+  } catch (err) {
+    console.error(err);
   }
-  
-  
-  async function loadDrinks() {
-    const res = await fetch('/drinks'); 
-    const data = await res.json();
-    const table = document.getElementById("drinksTable");
-    table.innerHTML = data.map(d => `
-      <tr>
-        <td>${d.DRINKNAME}</td>
-        <td>${d.BASE}</td>
-        <td>${d.TOPPING}</td>
-        <td>
-          <button onclick="editDrink('${d.DRINKID}', '${d.DRINKNAME}', '${d.BASE}', '${d.TOPPING}', '${d.SHOPNAME}', '${d.EMAIL}')">
-            Edit
-          </button>
-        </td>
-      </tr>
-    `).join("");
-  }
-  
-  
-  let editingID = null;
-  
-  function editDrink(id, name, base, topping, shopName, email) {
-    editingID = id;
-    document.getElementById("editBox").style.display = "block";
-    drinkName.value = name;
-    baseInput.value = base;
-    toppingInput.value = topping;
-    shopNameInput.value = shopName;
-    emailInput.value = email;
-  }
-  
-  async function saveDrink() {
-    await fetch('/shops/drink/update', {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        drinkID: editingID,
-        drinkName: drinkName.value,
-        base: baseInput.value,
-        topping: toppingInput.value,
-        shopName: shopNameInput.value,
-        email: emailInput.value
-      })
+}
+
+function attachDetailHandlers() {
+  document.querySelectorAll(".detail-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const shopID = btn.dataset.shopid;
+      window.location.href = `/shopDetail.html?shopID=${encodeURIComponent(shopID)}`;
     });
-    //refreshing
-    loadDrinks(); 
-    document.getElementById("editBox").style.display = "none";
-  }
-  
-  
-  async function projection() {
-    const cols = [...document.querySelectorAll(".colChk:checked")].map(x => x.value);
-    const res = await fetch('/shops/drink/projection', {
-      method: 'POST',
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ columns: cols })
+  });
+}
+
+function attachRemoveHandlers() {
+  document.querySelectorAll(".remove-btn").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const shopID = btn.dataset.shopid;
+      const confirmed = window.confirm("Delete this shop and all its drinks?");
+      if (!confirmed) return;
+
+      try {
+        const res = await fetch(`/shops/${encodeURIComponent(shopID)}`, {
+          method: "DELETE",
+        });
+        const data = await res.json();
+
+        // backend permission for not logged in / customer / shopowner-not verified
+        if (!data.success) {
+          alert(data.message);
+          return;
+        }
+
+        await loadShops();
+      } catch (err) {
+        console.error(err);
+        alert("Delete failed.");
+      }
     });
-  
-    const data = await res.json();
-    //demo example for 2
-    alert(JSON.stringify(data.drinks, null, 2)); 
-  }
-  
-  
+  });
+}
+
+function setupAddShopForm() {
+  const form = document.getElementById("newShopForm");
+  const nameInput = document.getElementById("shopNameInput");
+  const locationInput = document.getElementById("locationInput");
+  const descInput = document.getElementById("descInput");
+  const statusDiv = document.getElementById("addShopStatus");
+  const cancelBtn = document.getElementById("cancelAddShop");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    statusDiv.textContent = "";
+
+    const payload = {
+      shopName: nameInput.value.trim(),
+      location: locationInput.value.trim(),
+      description: descInput.value.trim(),
+    };
+
+    if (!payload.shopName || !payload.location) {
+      statusDiv.textContent = "Shop name and location are required.";
+      return;
+    }
+
+    try {
+      const res = await fetch("/shops", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await res.json();
+      statusDiv.textContent = data.message;
+
+      // backend rejects for (not logged in / customer / shopowner-not verified)
+      if (!data.success) return;
+
+      // success (ShopOwner with verified)
+      form.reset();
+      await loadShops();
+    } catch (err) {
+      console.error(err);
+      statusDiv.textContent = "Failed to add shop.";
+    }
+  });
+
+  cancelBtn.addEventListener("click", () => {
+    form.reset();
+    statusDiv.textContent = "";
+  });
+}
+
+window.addEventListener("load", () => {
   loadShops();
-  //update
-  loadDrinks(); 
-  
+  setupAddShopForm();
+});
