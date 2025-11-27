@@ -219,3 +219,4 @@ INSERT INTO Earn VALUES ('bob@gmail.com', 'Bubble Lover');
 INSERT INTO Earn VALUES ('david@gmail.com', 'Supporter');
 INSERT INTO Earn VALUES ('david@gmail.com', 'Reviewer Lv1');
 INSERT INTO Earn VALUES ('david@gmail.com', 'Early Bird');
+

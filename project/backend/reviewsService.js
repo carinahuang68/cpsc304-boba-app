@@ -1,83 +1,146 @@
-// backend/reviewsService.js
 const oracledb = require('oracledb');
-const loadEnvFile = require('../utils/envUtil');
-const env = loadEnvFile('./.env');
+const { withOracleDB } = require('./db');
 
-const dbConfig = {
-    user: env.ORACLE_USER,
-    password: env.ORACLE_PASS,
-    connectString: `${env.ORACLE_HOST}:${env.ORACLE_PORT}/${env.ORACLE_DBNAME}`,
-    poolMin: 1,
-    poolMax: 3,
-    poolIncrement: 1,
-    poolTimeout: 60
-};
-
-// start pool once
-async function initPool() {
-    try {
-        await oracledb.createPool(dbConfig);
-        console.log('reviewsService: connection pool started');
-    } catch (err) {
-        console.error('reviewsService: pool init error:', err.message);
-    }
-}
-initPool();
-
-async function withOracleDB(action) {
-    let conn;
-    try {
-        conn = await oracledb.getConnection();
-        return await action(conn);
-    } finally {
-        if (conn) {
-            try { await conn.close(); } catch { }
-        }
-    }
-}
-
-// ---------- INSERT REVIEW ----------
-
-async function insertReview({ shopName, drinkName, rating, reviewComment, price = 5.0, post_email = 'alice@gmail.com' }) {
+// insert into PostedReview; ensure customization row exists
+async function insertReview({
+    shopName,
+    drinkName,
+    rating,
+    reviewComment,
+    price = 5.0,
+    post_email,
+    iceLevel = 0,
+    sugarLevel = 0,
+    drinkSize = 'Medium',
+    extraTopping = 'None',
+}) {
     return await withOracleDB(async (connection) => {
-        const drinkRes = await connection.execute(
-            `SELECT drinkID FROM Drink WHERE shopName = :shop AND drinkName = :drink`,
-            [shopName, drinkName]
+        const drinkResult = await connection.execute(
+            `SELECT drinkID
+             FROM Drink
+             WHERE shopName = :shopName
+               AND drinkName = :drinkName`,
+            { shopName, drinkName },
         );
 
-        if (drinkRes.rows.length === 0) {
-            throw new Error('Drink not found');
+        if (!drinkResult.rows || drinkResult.rows.length === 0) {
+            return false;
         }
+        const drinkID = drinkResult.rows[0][0];
 
-        const drinkID = drinkRes.rows[0][0];
+        const custResult = await connection.execute(
+            `SELECT 1
+             FROM Customization
+             WHERE iceLevel     = :iceLevel
+               AND sugarLevel   = :sugarLevel
+               AND drinkSize    = :drinkSize
+               AND extraTopping = :extraTopping`,
+            { iceLevel, sugarLevel, drinkSize, extraTopping },
+        );
+
+        if (!custResult.rows || custResult.rows.length === 0) {
+            await connection.execute(
+                `INSERT INTO Customization (
+                     iceLevel,
+                     sugarLevel,
+                     drinkSize,
+                     extraTopping
+                 )
+                 VALUES (
+                     :iceLevel,
+                     :sugarLevel,
+                     :drinkSize,
+                     :extraTopping
+                 )`,
+                { iceLevel, sugarLevel, drinkSize, extraTopping },
+            );
+        }
 
         const result = await connection.execute(
-            `INSERT INTO PostedReview 
-        (reviewID, rating, reviewComment, price, post_email, postDate, drinkID, iceLevel, sugarLevel, drinkSize, extraTopping)
-       VALUES (POSTEDREVIEW_SEQ.NEXTVAL, :rating, :comment, :price, :email, SYSTIMESTAMP, :drinkID, 0, 0, 'Medium', 'None')`,
-            { rating, comment: reviewComment, price, email: post_email, drinkID },
-            { autoCommit: true }
+            `INSERT INTO PostedReview (
+                 reviewID,
+                 rating,
+                 reviewComment,
+                 price,
+                 post_email,
+                 postDate,
+                 drinkID,
+                 iceLevel,
+                 sugarLevel,
+                 drinkSize,
+                 extraTopping
+             )
+             VALUES (
+                 (SELECT NVL(MAX(reviewID), 0) + 1
+                  FROM PostedReview),
+                 :rating,
+                 :reviewComment,
+                 :price,
+                 :post_email,
+                 SYSTIMESTAMP,
+                 :drinkID,
+                 :iceLevel,
+                 :sugarLevel,
+                 :drinkSize,
+                 :extraTopping
+             )`,
+            {
+                rating,
+                reviewComment,
+                price,
+                post_email,
+                drinkID,
+                iceLevel,
+                sugarLevel,
+                drinkSize,
+                extraTopping,
+            },
+            { autoCommit: true },
         );
 
-        return result.rowsAffected && result.rowsAffected > 0;
-    }).catch(err => {
-        console.error('insertReview error:', err);
+        return result.rowsAffected > 0;
+    }).catch((err) => {
+        console.log('insertReview error:', err);
         return false;
     });
 }
 
-// ---------- FLEXIBLE SELECTION (used by simple + advanced) ----------
-
-/**
- * filters: array of objects like
- *   { field: 'rating'|'shopName'|'drinkName'|'post_email',
- *     operator: '='|'<'|'<='|'>'|'>='|'LIKE',
- *     logic: 'AND'|'OR',
- *     value: any }
- */
-async function searchReviews(filters = []) {
+// projection / distinct for shop list
+async function getAllShops() {
     return await withOracleDB(async (connection) => {
-        let sql = `
+        const result = await connection.execute(
+            `SELECT DISTINCT shopName
+             FROM Drink
+             ORDER BY shopName`,
+        );
+        return result.rows;
+    }).catch((err) => {
+        console.log('getAllShops error:', err);
+        return [];
+    });
+}
+
+// projection with selection on shopName
+async function getDrinksForShop(shopName) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT drinkName
+             FROM Drink
+             WHERE shopName = :shopName
+             ORDER BY drinkName`,
+            { shopName },
+        );
+        return result.rows;
+    }).catch((err) => {
+        console.log('getDrinksForShop error:', err);
+        return [];
+    });
+}
+
+// selection with and filters on rating, shopName, drinkName
+async function searchReviews({ rating = null, shopName = null, drinkName = null } = {}) {
+    return await withOracleDB(async (connection) => {
+        const sql = `
             SELECT
                 pr.reviewID,
                 pr.rating,
@@ -88,78 +151,153 @@ async function searchReviews(filters = []) {
                 pr.drinkSize,
                 pr.extraTopping,
                 pr.postDate,
-                c.email    AS post_email,
-                c.nickname AS nickname,
+                c.email     AS post_email,
+                c.nickname,
                 d.drinkName,
                 d.shopName
             FROM PostedReview pr
-            JOIN Drink d   ON pr.drinkID = d.drinkID
-            JOIN Customer c ON pr.post_email = c.email
-            WHERE 1=1
+            JOIN Drink d
+              ON pr.drinkID = d.drinkID
+            JOIN Customer c
+              ON pr.post_email = c.email
+            WHERE (:rating   IS NULL OR pr.rating = :rating)
+              AND (:shopName IS NULL OR UPPER(d.shopName)  LIKE UPPER(:shopName))
+              AND (:drinkName IS NULL OR UPPER(d.drinkName) LIKE UPPER(:drinkName))
+            ORDER BY pr.postDate DESC
+            FETCH NEXT 20 ROWS ONLY
         `;
 
-        const binds = {};
-
-        const fieldMap = {
-            rating: 'pr.rating',
-            shopName: 'd.shopName',
-            drinkName: 'd.drinkName',
-            post_email: 'c.email'
+        const binds = {
+            rating: rating ?? null,
+            shopName: shopName ? `%${shopName}%` : null,
+            drinkName: drinkName ? `%${drinkName}%` : null,
         };
 
-        filters.forEach((f, i) => {
-            const col = fieldMap[f.field];
-            if (!col) return; // ignore unknown fields
-
-            const bindName = `v${i}`;
-            const logic = (i === 0) ? 'AND' : (f.logic === 'OR' ? 'OR' : 'AND');
-
-            let op = '=';
-            switch ((f.operator || '=').toUpperCase()) {
-                case '=': op = '='; break;
-                case '>': op = '>'; break;
-                case '<': op = '<'; break;
-                case '>=': op = '>='; break;
-                case '<=': op = '<='; break;
-                case 'LIKE':
-                case 'CONTAINS':
-                    op = 'LIKE';
-                    break;
-                default:
-                    op = '=';
-            }
-
-            // Case-insensitive for text fields (shopName, drinkName)
-            if (f.field === 'shopName' || f.field === 'drinkName') {
-                if (op === 'LIKE') {
-                    sql += ` ${logic} UPPER(${col}) LIKE UPPER(:${bindName})`;
-                    binds[bindName] = `%${f.value}%`;
-                } else {
-                    sql += ` ${logic} UPPER(${col}) = UPPER(:${bindName})`;
-                    binds[bindName] = f.value;
-                }
-            } else {
-                // Numeric / other fields (e.g., rating) stay normal
-                sql += ` ${logic} ${col} ${op} :${bindName}`;
-                binds[bindName] = f.value;
-            }
-        });
-
-        sql += `
-      ORDER BY pr.postDate DESC
-      FETCH NEXT 10 ROWS ONLY
-    `;
-
         const result = await connection.execute(sql, binds, {
-            outFormat: oracledb.OUT_FORMAT_OBJECT
+            outFormat: oracledb.OUT_FORMAT_OBJECT,
         });
-
-        console.log('DEBUG: searchReviews filters=', filters, 'rows=', result.rows.length);
         return result.rows;
-    }).catch(err => {
-        console.error('searchReviews error:', err);
+    }).catch((err) => {
+        console.log('searchReviews error:', err);
         return [];
     });
 }
 
-module.exports = { insertReview, searchReviews };
+// aggregation with group by and having: shops with avg rating >= 4
+async function getTopShops() {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT d.shopName        AS shopName,
+                    AVG(pr.rating)    AS avgRating,
+                    COUNT(*)          AS numReviews
+             FROM PostedReview pr
+             JOIN Drink d
+               ON pr.drinkID = d.drinkID
+             GROUP BY d.shopName
+             HAVING AVG(pr.rating) >= 4.0
+             ORDER BY avgRating  DESC,
+                      numReviews DESC,
+                      d.shopName`,
+            {},
+            { outFormat: oracledb.OUT_FORMAT_OBJECT },
+        );
+        return result.rows;
+    }).catch((err) => {
+        console.log('getTopShops error:', err);
+        return [];
+    });
+}
+
+// aggregation with group by: reaction counts per review and emoji
+async function getReactionCounts() {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT reviewID,
+                    emoji,
+                    COUNT(*) AS numReactions
+             FROM MadeReaction
+             GROUP BY reviewID, emoji
+             ORDER BY reviewID, emoji`,
+            {},
+            { outFormat: oracledb.OUT_FORMAT_OBJECT },
+        );
+        return result.rows;
+    }).catch((err) => {
+        console.log('getReactionCounts error:', err);
+        return [];
+    });
+}
+
+// insert into MadeReaction; one reaction per user per review, reactionID generated
+async function addReaction({ reviewID, email, emoji }) {
+    return await withOracleDB(async (connection) => {
+        const checkSql = `
+            SELECT 1
+            FROM   MadeReaction
+            WHERE  reviewID    = :reviewID
+              AND  react_email = :email
+        `;
+        const check = await connection.execute(
+            checkSql,
+            { reviewID, email },
+        );
+
+        if (check.rows && check.rows.length > 0) {
+            return { success: false, alreadyReacted: true };
+        }
+
+        const insertSql = `
+            INSERT INTO MadeReaction (
+                reviewID,
+                reactionID,
+                react_email,
+                emoji
+            )
+            VALUES (
+                :reviewID,
+                (SELECT NVL(MAX(reactionID), 0) + 1
+                 FROM   MadeReaction),
+                :email,
+                :emoji
+            )
+        `;
+        await connection.execute(
+            insertSql,
+            { reviewID, email, emoji },
+            { autoCommit: true },
+        );
+
+        return { success: true, alreadyReacted: false };
+    }).catch((err) => {
+        console.log('addReaction error:', err);
+        return { success: false, alreadyReacted: false };
+    });
+}
+
+// delete from MadeReaction for a given user and review
+async function clearReaction({ reviewID, email }) {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `DELETE FROM MadeReaction
+             WHERE reviewID    = :reviewID
+               AND react_email = :email`,
+            { reviewID, email },
+            { autoCommit: true },
+        );
+        return { success: result.rowsAffected > 0 };
+    }).catch((err) => {
+        console.log('clearReaction error:', err);
+        return { success: false };
+    });
+}
+
+module.exports = {
+    insertReview,
+    searchReviews,
+    getAllShops,
+    getDrinksForShop,
+    getTopShops,
+    getReactionCounts,
+    addReaction,
+    clearReaction,
+};
