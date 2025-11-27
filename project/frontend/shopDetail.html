@@ -1,67 +1,90 @@
-<main class="container">
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>BobaFinder — Shop Detail</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
 
-  <!-- Shop -->
-  <section id="shopHeader">
-    <h1 id="shopDetailName">Shop Name</h1>
-    <p><strong>Location:</strong> <span id="shopDetailLocation"></span></p>
-    <p><strong>Description:</strong> <span id="shopDetailDesc"></span></p>
-  </section>
+<body>
+  <nav class="topnav">
+    <div class="brand">BobaFinder</div>
+    <div class="navlinks">
+      <a href="/homepage.html">Home</a>
+      <a href="/shops.html" class="active">Shops</a>
+      <a href="/badges.html">Badges</a>
+      <a href="/profile.html">Profile</a>
+    </div>
+  </nav>
 
-  <!-- Drink table -->
-  <section>
-    <h2>Drinks</h2>
-    <table class="table" id="drinksTable">
-      <thead>
-        <tr>
-          <th>Drink Name</th>
-          <th>Base</th>
-          <th>Topping</th>
-          <th></th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody id="drinksTableBody">
-        <!--：
-        <tr>
-          <td>Brown Sugar Milk Tea</td>
-          <td>Milk Tea</td>
-          <td>Boba</td>
-          <td><button class="edit-btn" data-drinkid="5">Edit</button></td>
-          <td><button class="delete-btn danger" data-drinkid="5">Delete</button></td>
-        </tr>
-        -->
-      </tbody>
-    </table>
-  </section>
+  <main class="container">
 
-  <hr>
+    <!-- Shop info -->
+    <section id="shopHeader">
+      <h1 id="shopDetailName">Shop Name</h1>
+      <p><strong>Location:</strong> <span id="shopDetailLocation"></span></p>
+      <p><strong>Description:</strong> <span id="shopDetailDesc"></span></p>
+    </section>
 
-  <!-- Add drink -->
-  <section>
-    <h2>Add Drink</h2>
+    <!-- Projection section -->
+    <section>
+      <h2>Display Columns</h2>
+      <label><input type="checkbox" class="proj-col" value="drinkName" checked> Drink Name</label>
+      <label><input type="checkbox" class="proj-col" value="base" checked> Base</label>
+      <label><input type="checkbox" class="proj-col" value="topping" checked> Topping</label>
+      <button id="applyProjection" class="btn primary">Apply</button>
+    </section>
 
-    <form id="drinkForm">
-      <label>Drink Name
-        <input id="drinkNameInput" required>
-      </label>
+    <!-- Drink table -->
+    <section>
+      <h2>Drinks</h2>
+      <table class="table" id="drinksTable">
+        <thead>
+          <tr id="drinksHeaderRow">
+            <th>Drink Name</th>
+            <th>Base</th>
+            <th>Topping</th>
+            <th></th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="drinksTableBody">
+          <!-- JS insert row -->
+        </tbody>
+      </table>
+    </section>
 
-      <label>Base
-        <input id="baseInput" required>
-      </label>
+    <hr>
 
-      <label>Topping
-        <input id="toppingInput">
-      </label>
+    <!-- Add and Edit drink -->
+    <section>
+      <h2 id="drinkFormTitle">Add Drink</h2>
 
-      <div class="form-actions">
-        <button type="submit" class="btn primary">Submit</button>
-        <button type="button" id="cancelDrink" class="btn">Cancel</button>
-      </div>
+      <form id="drinkForm">
+        <label>Drink Name
+          <input id="drinkNameInput" required>
+        </label>
 
-      <div id="drinkStatus" class="status"></div>
-    </form>
-  </section>
+        <label>Base
+          <input id="baseInput" required>
+        </label>
 
-</main>
+        <label>Topping
+          <input id="toppingInput">
+        </label>
 
-<script src="/shopDetail.js"></script>
+        <div class="form-actions">
+          <button type="submit" class="btn primary" id="submitDrinkBtn">Submit</button>
+          <button type="button" id="cancelDrink" class="btn">Cancel</button>
+        </div>
+
+        <div id="drinkStatus" class="status"></div>
+      </form>
+    </section>
+
+  </main>
+
+  <script src="/shopDetail.js"></script>
+</body>
+</html>
