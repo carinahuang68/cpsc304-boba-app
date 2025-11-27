@@ -1,6 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
     const reviewsList = document.getElementById('reviewsList');
-    const loadMoreBtn = document.getElementById('loadMore');
 
     const shopFilter = document.getElementById('f-shop');
     const drinkFilter = document.getElementById('f-drink');
@@ -17,16 +16,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const topShopsList = document.getElementById('topShopsList');
 
-
     if (!reviewsList) return;
-    if (loadMoreBtn) loadMoreBtn.style.display = 'none';
 
-    // ---------- Aggregation with HAVING: render top shops ----------
+    // top shops list rendering
     function renderTopShops(rows) {
         if (!topShopsList) return;
 
         if (!rows || rows.length === 0) {
-            topShopsList.innerHTML = '<p>No shops meet this rating threshold.</p>';
+            topShopsList.innerHTML = '<p>No top shops (rating >= 4.0) found.</p>';
             return;
         }
 
@@ -35,24 +32,22 @@ document.addEventListener('DOMContentLoaded', () => {
         list.className = 'topshops-ul';
 
         rows.forEach((r) => {
-            const shopName = r.SHOPNAME || r.shopName;
-            const avgRating = r.AVGRATING ?? r.avgRating;
-            const numReviews = r.NUMREVIEWS ?? r.numReviews;
+            const shopName = r.SHOPNAME;
+            const avgRating = r.AVGRATING;
+            const numReviews = r.NUMREVIEWS;
 
             const li = document.createElement('li');
             li.innerHTML = `
-      <strong>${shopName}</strong>
-      — average rating: ${Number(avgRating).toFixed(2)}
-      (${numReviews} review${numReviews === 1 ? '' : 's'})
-    `;
+                <strong>${shopName}</strong>
+                — average rating: ${Number(avgRating).toFixed(2)}
+                (${numReviews} review${numReviews === 1 ? '' : 's'})
+            `;
             list.appendChild(li);
         });
 
         topShopsList.appendChild(list);
     }
 
-
-    // ---------- Aggregation with GROUP BY and HAVING: load top shops from backend ----------
     async function loadTopShops() {
         if (!topShopsList) return;
 
@@ -72,9 +67,109 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    // update reaction counts per review
+    async function loadReactionCounts() {
+        const containers = document.querySelectorAll('.review-reactions');
+        if (!containers.length) return;
 
+        // first reset all to 0
+        containers.forEach((container) => {
+            const likeSpan = container.querySelector('.count-like');
+            const loveSpan = container.querySelector('.count-love');
+            const wowSpan = container.querySelector('.count-wow');
+            const laughSpan = container.querySelector('.count-laugh');
 
-    // ---------- INSERT to PostedReview: load shops into dropdown ----------
+            if (likeSpan) likeSpan.textContent = '0';
+            if (loveSpan) loveSpan.textContent = '0';
+            if (wowSpan) wowSpan.textContent = '0';
+            if (laughSpan) laughSpan.textContent = '0';
+        });
+
+        try {
+            const res = await fetch('/reactions/summary');
+            if (!res.ok) return;
+
+            const data = await res.json();
+
+            // render every row returned by GROUP BY query
+            data.forEach((row) => {
+                const reviewID = row.REVIEWID;
+                const emoji = row.EMOJI;
+                const num = row.NUMREACTIONS;
+
+                const container = document.querySelector(
+                    `.review-reactions[data-review-id="${reviewID}"]`,
+                );
+                if (!container) return;
+
+                let span = null;
+                if (emoji === 'Like') {
+                    span = container.querySelector('.count-like');
+                } else if (emoji === 'Love') {
+                    span = container.querySelector('.count-love');
+                } else if (emoji === 'Wow') {
+                    span = container.querySelector('.count-wow');
+                } else if (emoji === 'Laugh') {
+                    span = container.querySelector('.count-laugh');
+                }
+                if (span) {
+                    span.textContent = String(num);
+                }
+            });
+        } catch (err) {
+            console.error('Error loading reaction summary:', err);
+        }
+    }
+
+    // send a reaction (reactionID not used, only reviewID and emoji)
+    async function sendReaction(reviewID, label) {
+        try {
+            const res = await fetch('/reactions/add', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ reviewID, emoji: label }),
+            });
+            const result = await res.json();
+
+            if (result.alreadyReacted) {
+                alert('You already reacted to this review. Clear your reaction first if you want to change it.');
+                return;
+            }
+            if (!result.success) {
+                alert('Error adding reaction.');
+                return;
+            }
+
+            await loadReactionCounts();
+        } catch (err) {
+            console.error('Error sending reaction:', err);
+            alert('Error adding reaction.');
+        }
+    }
+
+    // clear a reaction
+    async function clearReaction(reviewID) {
+        try {
+            const res = await fetch('/reactions/clear', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ reviewID }),
+            });
+            const result = await res.json();
+
+            if (!result.success) {
+                alert('No reaction to clear or error clearing reaction.');
+                return;
+            }
+
+            await loadReactionCounts();
+        } catch (err) {
+            console.error('Error clearing reaction:', err);
+            alert('Error clearing reaction.');
+        }
+    }
+
+    // load shop list for posting reviews
     async function loadShops() {
         if (!shopSelect) return;
         try {
@@ -83,9 +178,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 console.error('Failed to load shops');
                 return;
             }
-            const shops = await res.json(); // array of strings
+            const shops = await res.json();
 
-            // clear existing options
             shopSelect.innerHTML = '<option value="">Select a shop</option>';
 
             shops.forEach((name) => {
@@ -95,7 +189,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 shopSelect.appendChild(opt);
             });
 
-            // disable drink select until a shop is chosen
             if (drinkSelect) {
                 drinkSelect.innerHTML = '<option value="">Select a shop first</option>';
                 drinkSelect.disabled = true;
@@ -105,7 +198,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // ---------- INSERT to PostedReview: load drinks for a chosen shop into dropdown ----------
+    // load drinks when a shop is chosen
     async function loadDrinksForShop(shopName) {
         if (!drinkSelect) return;
         if (!shopName) {
@@ -120,7 +213,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 console.error('Failed to load drinks');
                 return;
             }
-            const drinks = await res.json(); // array of strings
+            const drinks = await res.json();
 
             drinkSelect.innerHTML = '<option value="">Select a drink</option>';
             drinks.forEach((name) => {
@@ -135,7 +228,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // when shop changes, reload drinks
     if (shopSelect && drinkSelect) {
         shopSelect.addEventListener('change', () => {
             const shopName = shopSelect.value;
@@ -143,11 +235,9 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // initial load of shops on page load
     loadShops();
 
-
-    // ---------- helper: date formating for reviews ----------
+    // date formatting for reviews
     function formatDate(dt) {
         try {
             const d = new Date(dt);
@@ -157,70 +247,120 @@ document.addEventListener('DOMContentLoaded', () => {
                 month: 'short',
                 day: 'numeric',
                 hour: '2-digit',
-                minute: '2-digit'
+                minute: '2-digit',
             });
         } catch {
             return '';
         }
     }
 
-    // ---------- helper: render reviews ----------
-    function renderReviews(rows, emptyMsg) {
+    // render review cards
+    function renderReviews(rows) {
         if (!rows || rows.length === 0) {
-            reviewsList.innerHTML = `<p>${emptyMsg}</p>`;
+            reviewsList.innerHTML = '<p>No reviews found.</p>';
             return;
         }
+
+        const template = document.getElementById('review-template');
+        if (!template) {
+            console.error('review-template not found in DOM');
+            return;
+        }
+
         reviewsList.innerHTML = '';
-        rows.forEach(r => {
-            const nickname = r.NICKNAME || r.nickname;
-            const email = r.POST_EMAIL || r.post_email;
+
+        rows.forEach((r) => {
+            // read values from row (Oracle gives UPPERCASE keys)
+            const nickname = r.NICKNAME;
+            const email = r.POST_EMAIL;
             const displayName = nickname || email || 'Unknown user';
 
-            const drinkName = r.DRINKNAME || r.drinkName;
-            const shopName = r.SHOPNAME || r.shopName;
-            const rating = r.RATING || r.rating;
+            const drinkName = r.DRINKNAME;
+            const shopName = r.SHOPNAME;
+            const ratingVal = r.RATING;
 
-            const reviewText = r.REVIEWCOMMENT || r.reviewComment;
+            const reviewText = r.REVIEWCOMMENT;
 
-            const iceLevel = r.ICELEVEL ?? r.iceLevel;
-            const sugarLevel = r.SUGARLEVEL ?? r.sugarLevel;
-            const drinkSize = r.DRINKSIZE || r.drinkSize;
-            const extraTopping = r.EXTRATOPPING || r.extraTopping;
-            const price = r.PRICE ?? r.price;
+            const iceLevel = r.ICELEVEL;
+            const sugarLevel = r.SUGARLEVEL;
+            const drinkSize = r.DRINKSIZE;
+            const extraTopping = r.EXTRATOPPING;
+            const rawPrice = r.PRICE;
 
-            const postDate = r.POSTDATE || r.postDate;
+            const postDate = r.POSTDATE;
             const formattedDate = postDate ? formatDate(postDate) : '';
 
-            const card = document.createElement('div');
-            card.className = 'review-card';
-            card.innerHTML = `
-        <div class="review-header">
-          <strong>${displayName}</strong>
-          reviewed <em>${drinkName}</em>
-          at <strong>${shopName}</strong>
-          <span class="rating">${rating}/5</span>
-        </div>
+            const reviewID = r.REVIEWID;
 
-        <div class="review-body">
-          <p>${reviewText}</p>
-        </div>
+            const priceText = rawPrice != null ? `$${rawPrice}` : 'N/A';
 
-        <div class="review-footer">
-          <small>
-            ${formattedDate ? `${formattedDate} | ` : ''}
-            Size: ${drinkSize || 'N/A'} |
-            Ice: ${iceLevel ?? 'N/A'} |
-            Sugar: ${sugarLevel ?? 'N/A'} |
-            Topping: ${extraTopping || 'None'} |
-            ${price != null ? `Price: $${price}` : ''}
-          </small>
-        </div>
-      `;
-            reviewsList.appendChild(card);
+            // fill review card template
+            const frag = template.content.cloneNode(true);
+
+            const authorEl = frag.querySelector('.review-author');
+            const drinkEl = frag.querySelector('.review-drink');
+            const shopEl = frag.querySelector('.review-shop');
+            const ratingEl = frag.querySelector('.review-rating');
+            const textEl = frag.querySelector('.review-text');
+            const dateEl = frag.querySelector('.review-date');
+            const sizeEl = frag.querySelector('.review-size');
+            const iceEl = frag.querySelector('.review-ice');
+            const sugarEl = frag.querySelector('.review-sugar');
+            const toppingEl = frag.querySelector('.review-topping');
+            const priceEl = frag.querySelector('.review-price');
+
+            if (authorEl) authorEl.textContent = displayName;
+            if (drinkEl) drinkEl.textContent = drinkName;
+            if (shopEl) shopEl.textContent = shopName;
+            if (ratingEl) ratingEl.textContent = `${ratingVal}/5`;
+            if (textEl) textEl.textContent = reviewText;
+            if (dateEl) dateEl.textContent = formattedDate;
+            if (sizeEl) sizeEl.textContent = drinkSize || 'N/A';
+            if (iceEl) iceEl.textContent = iceLevel ?? 'N/A';
+            if (sugarEl) sugarEl.textContent = sugarLevel ?? 'N/A';
+            if (toppingEl) toppingEl.textContent = extraTopping || 'None';
+            if (priceEl) priceEl.textContent = priceText;
+
+            // reactions: hardcode all 4 buttons + clear
+            const reactionsDiv = frag.querySelector('.review-reactions');
+            if (reactionsDiv && reviewID != null) {
+                reactionsDiv.dataset.reviewId = String(reviewID);
+
+                const buttonsWrapper = reactionsDiv.querySelector('.reaction-buttons');
+
+                function makeReactionButton(label) {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'reaction-btn btn btn-sm btn-outline-secondary rounded-pill me-2';
+                    btn.textContent = label;
+                    btn.addEventListener('click', () => {
+                        sendReaction(reviewID, label);
+                    });
+                    return btn;
+                }
+
+                if (buttonsWrapper) {
+                    buttonsWrapper.appendChild(makeReactionButton('Like'));
+                    buttonsWrapper.appendChild(makeReactionButton('Love'));
+                    buttonsWrapper.appendChild(makeReactionButton('Wow'));
+                    buttonsWrapper.appendChild(makeReactionButton('Laugh'));
+
+                    const clearBtn = document.createElement('button');
+                    clearBtn.type = 'button';
+                    clearBtn.className = 'reaction-clear-btn btn btn-sm btn-danger rounded-pill ms-1';
+                    clearBtn.textContent = 'Clear reaction';
+                    clearBtn.addEventListener('click', () => {
+                        clearReaction(reviewID);
+                    });
+                    buttonsWrapper.appendChild(clearBtn);
+                }
+            }
+
+            reviewsList.appendChild(frag);
         });
     }
 
-    // ---------- load reviews with current simple filters ----------
+    // load reviews from filters
     async function loadReviewsFromFilters() {
         reviewsList.innerHTML = '<p>Loading reviews...</p>';
 
@@ -246,9 +386,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
             const data = await res.json();
-            renderReviews(data, 'No reviews match these filters.');
-        } catch {
-            reviewsList.innerHTML = '<p>Error loading reviews (network).</p>';
+            renderReviews(data);
+            await loadReactionCounts();
+        } catch (err) {
+            console.error('Error in loadReviewsFromFilters:', err);
+            reviewsList.innerHTML = '<p>Error loading reviews.</p>';
         }
     }
 
@@ -258,7 +400,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // ---------- INSERT to PostedReview: post review ----------
+    // post review
     if (reviewForm && postStatus) {
         reviewForm.addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -268,29 +410,39 @@ document.addEventListener('DOMContentLoaded', () => {
                 drinkName: document.getElementById('drinkInput').value,
                 rating: parseInt(document.getElementById('ratingInput').value),
                 reviewComment: document.getElementById('textInput').value,
-                price: parseFloat(document.getElementById('priceInput').value) || undefined,
-                iceLevel: parseInt(document.getElementById('iceInput').value) || undefined,
-                sugarLevel: parseInt(document.getElementById('sugarInput').value) || undefined,
+                price:
+                    parseFloat(document.getElementById('priceInput').value) ||
+                    undefined,
+                iceLevel:
+                    parseInt(document.getElementById('iceInput').value) ||
+                    undefined,
+                sugarLevel:
+                    parseInt(document.getElementById('sugarInput').value) ||
+                    undefined,
                 drinkSize: document.getElementById('sizeInput').value,
-                extraTopping: document.getElementById('toppingInput').value || undefined,
+                extraTopping:
+                    document.getElementById('toppingInput').value || undefined,
             };
 
             try {
                 const res = await fetch('/reviews/insert', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(data)
+                    body: JSON.stringify(data),
                 });
                 const result = await res.json();
-                postStatus.textContent = result.success ? 'Review posted!' : 'Error posting review';
+                postStatus.textContent = result.success
+                    ? 'Review posted!'
+                    : 'Error posting review';
 
                 if (result.success) {
                     reviewForm.reset();
                     loadReviewsFromFilters();
-                    loadTopShops(); 
+                    loadTopShops();
                 }
-            } catch {
-                postStatus.textContent = 'Network error posting review.';
+            } catch (err) {
+                console.error('Error posting review:', err);
+                postStatus.textContent = 'Error posting review.';
             }
         });
     }

@@ -1,149 +1,197 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>BobaFinder — Home</title>
-  <link rel="stylesheet" href="/styles.css">
-</head>
-<body>
-  <nav class="topnav">
-    <div class="brand">BobaFinder</div>
-    <div class="navlinks">
-      <a href="/homepage.html">Home</a>
-      <a href="/shops.html">Shops</a>
-      <a href="/badges.html">Badges</a>
-      <a href="/customerProfile.html">Profile (Customer)</a>
-      <a href="/shopOwnerProfile.html">Profile (Shop Owner)</a>
-    </div>
-  </nav>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>BobaFinder — Home</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
 
-  <main class="container">
+    <!-- title -->
+    <header class="text-center py-3">
+      <div class="h1 m-0 fw-bold">CPSC 304 Boba App</div>
+    </header>
 
-      <main class="container">
-    
-    <!-- Top shops (Aggregation with HAVING) -->
-    <section id="topShopsSection">
-      <h2>Top Shops by Average Rating</h2>
-      <p>
-        This shows shops whose <strong>average review rating</strong>
-        is at least 4.0.
-      </p>
-
-      <div id="topShopsList" class="topshops-list">
-        <!-- filled by homepage.js -->
+    <!-- nav bar -->
+    <nav class="text-center mb-4">
+      <div class="d-inline-flex gap-4">
+        <a href="/homepage.html" class="fw-semibold">Home</a>
+        <a href="/shops.html" class="fw-semibold">Shops</a>
+        <a href="/badges.html" class="fw-semibold">Badges</a>
+        <a href="/customerProfile.html" class="fw-semibold">Profile (Customer)</a>
+        <a href="/shopOwnerProfile.html" class="fw-semibold">Profile (Shop Owner)</a>
       </div>
-    </section>
+    </nav>
 
-    <!-- Post a review -->
-    <section id="postForm" class="postform" aria-hidden="true">
-      <h2>Post a Review</h2>
-      <form id="reviewForm">
-        <label>Shop:
-          <select id="shopInput" required>
-            <option value="">Select a shop</option>
-          </select>
-        </label>
+    <main class="container my-4">
 
-        <label>Drink:
-          <select id="drinkInput" required disabled>
-            <option value="">Select a shop first</option>
-          </select>
-        </label>
+      <!-- top shops -->
+      <section id="topShopsSection" class="mb-4">
+        <div class="card p-3">
+          <h2 class="mb-2">Top Shops by Average Rating</h2>
+          <p>This shows shops whose <strong>average review rating</strong> is at least 4.0.</p>
 
-
-        <label>Rating:
-          <select id="ratingInput">
-            <option value="5">5</option>
-            <option value="4">4</option>
-            <option value="3">3</option>
-            <option value="2">2</option>
-            <option value="1">1</option>
-          </select>
-        </label>
-
-        <label>Price:
-          <input id="priceInput" type="number" step="0.01" min="0" />
-        </label>
-
-        <label>Ice level (0–100):
-          <input id="iceInput" type="number" min="0" max="100" />
-        </label>
-
-        <label>Sugar level (0–100):
-          <input id="sugarInput" type="number" min="0" max="100" />
-        </label>
-
-        <label>Size:
-          <select id="sizeInput">
-            <option value="Small">Small</option>
-            <option value="Medium" selected>Medium</option>
-            <option value="Large">Large</option>
-          </select>
-        </label>
-
-        <label>Extra topping:
-          <input id="toppingInput" />
-        </label>
-
-        <label>Text:
-          <textarea id="textInput" rows="3"></textarea>
-        </label>
-
-        <div class="form-actions">
-          <button type="submit" class="btn primary">Submit</button>
-          <button type="button" id="cancelPost" class="btn">Cancel</button>
+          <div id="topShopsList" class="topshops-list">
+            <!-- top shops list -->
+          </div>
         </div>
+      </section>
 
-        <div id="postStatus" class="status"></div>
-      </form>
-    </section>
+      <!-- post review -->
+      <section id="postForm" class="mb-4" aria-hidden="true">
+        <div class="card p-3">
+          <h2>Post a Review</h2>
+          <form id="reviewForm">
 
-    <!-- Search Filters -->
-    <section id="filtersSection" aria-label="Filters">
-      <h2>Search Filters</h2>
-      <p>Leave fields blank to ignore them. Filled fields are combined with AND.</p>
+            <label class="d-block my-2">
+              Shop:
+              <select id="shopInput" required>
+                <option value="">Select a shop</option>
+              </select>
+            </label>
 
-      <div class="filters">
-        <label>
-          Shop name contains:
-          <input type="text" id="f-shop" />
-        </label>
+            <label class="d-block my-2">
+              Drink:
+              <select id="drinkInput" required disabled>
+                <option value="">Select a shop first</option>
+              </select>
+            </label>
 
-        <label>
-          Drink name contains:
-          <input type="text" id="f-drink" />
-        </label>
+            <label class="d-block my-2">
+              Rating:
+              <select id="ratingInput">
+                <option value="5">5</option>
+                <option value="4">4</option>
+                <option value="3">3</option>
+                <option value="2">2</option>
+                <option value="1">1</option>
+              </select>
+            </label>
 
-        <label>
-          Rating:
-          <select id="f-rating">
-            <option value="">Any</option>
-            <option value="5">5</option>
-            <option value="4">4</option>
-            <option value="3">3</option>
-            <option value="2">2</option>
-            <option value="1">1</option>
-          </select>
-        </label>
+            <label class="d-block my-2">
+              Price:
+              <input id="priceInput" type="number" step="0.01" min="0" />
+            </label>
 
-        <button id="applyFilters" class="btn">Apply filters</button>
-      </div>
-    </section>
+            <label class="d-block my-2">
+              Ice level (0–100):
+              <input id="iceInput" type="number" min="0" max="100" />
+            </label>
 
-    <!-- Reviews list -->
-    <section id="reviewsContainer">
-      <h2>Reviews</h2>
-      <div id="reviewsList" class="reviews-list">
-        <!-- review cards -->
-      </div>
-      <div id="loadMoreWrap">
-        <button id="loadMore" class="btn">Load more</button>
-      </div>
-    </section>
+            <label class="d-block my-2">
+              Sugar level (0–100):
+              <input id="sugarInput" type="number" min="0" max="100" />
+            </label>
 
-  </main>
+            <label class="d-block my-2">
+              Size:
+              <select id="sizeInput">
+                <option value="Small">Small</option>
+                <option value="Medium" selected>Medium</option>
+                <option value="Large">Large</option>
+              </select>
+            </label>
 
-  <script src="/homepage.js"></script>
-</body>
+            <label class="d-block my-2">
+              Extra topping:
+              <input id="toppingInput" />
+            </label>
+
+            <label class="d-block my-2">
+              Text:
+              <textarea id="textInput" rows="3"></textarea>
+            </label>
+
+            <div class="form-actions my-3">
+              <button type="submit" class="btn btn-primary me-2">Submit</button>
+              <button type="button" id="cancelPost" class="btn btn-secondary">Cancel</button>
+            </div>
+
+            <div id="postStatus" class="status mt-2"></div>
+          </form>
+        </div>
+      </section>
+
+      <!-- search filters -->
+      <section id="filtersSection" class="mb-4">
+        <div class="card p-3">
+          <h2>Search Filters</h2>
+          <p>Leave fields blank to ignore them. Filled fields are combined with AND.</p>
+
+          <label class="d-block my-2">
+            Shop name contains:
+            <input type="text" id="f-shop" />
+          </label>
+
+          <label class="d-block my-2">
+            Drink name contains:
+            <input type="text" id="f-drink" />
+          </label>
+
+          <label class="d-block my-2">
+            Rating:
+            <select id="f-rating">
+              <option value="">Any</option>
+              <option value="5">5</option>
+              <option value="4">4</option>
+              <option value="3">3</option>
+              <option value="2">2</option>
+              <option value="1">1</option>
+            </select>
+          </label>
+
+          <button id="applyFilters" class="btn btn-primary mt-2">Apply filters</button>
+        </div>
+      </section>
+
+      <!-- reviews list -->
+      <section id="reviewsContainer" class="mb-4">
+        <h2>Reviews</h2>
+
+        <!-- review template -->
+        <template id="review-template">
+          <div class="card mb-3 review-card">
+            <div class="card-body">
+              <div class="review-header mb-1">
+                <strong class="review-author"></strong>
+                reviewed <em class="review-drink"></em>
+                at <strong class="review-shop"></strong>
+                <span class="rating review-rating"></span>
+              </div>
+
+              <div class="review-body mb-2">
+                <p class="review-text"></p>
+              </div>
+
+              <div class="review-footer small">
+                <span class="review-date"></span>
+                <span> | Size: <span class="review-size"></span></span>
+                <span> | Ice: <span class="review-ice"></span></span>
+                <span> | Sugar: <span class="review-sugar"></span></span>
+                <span> | Topping: <span class="review-topping"></span></span>
+                <span> | Price: <span class="review-price"></span></span>
+              </div>
+
+              <div class="review-reactions mt-2" data-review-id="">
+                <div class="reaction-counts small">
+                  Like: <span class="count-like">0</span> |
+                  Love: <span class="count-love">0</span> |
+                  Wow: <span class="count-wow">0</span> |
+                  Laugh: <span class="count-laugh">0</span>
+                </div>
+                <div class="reaction-buttons mt-1"></div>
+              </div>
+            </div>
+          </div>
+        </template>
+
+        <div id="reviewsList" class="reviews-list"></div>
+
+      </section>
+
+    </main>
+    <script src="/homepage.js"></script>
+  </body>
 </html>
