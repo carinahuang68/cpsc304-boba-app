@@ -23,22 +23,22 @@
     <section>
       <h1>Shops</h1>
 
-      <!-- Shop table -->
+      <!-- Shop list table -->
       <table class="table" id="shopsTable">
         <thead>
           <tr>
             <th>Shop Name</th>
             <th></th>
+            <th></th>
           </tr>
         </thead>
         <tbody id="shopsTableBody">
-          <!-- Rows inserted by JS:
-
-            <tr>
-              <td>Gongcha</td>
-              <td><button class="detail-btn" data-shopid="1">Detail</button></td>
-            </tr>
-
+          <!-- JS insert rows for automatically appear detail and remove button：
+          <tr>
+            <td>Gongcha</td>
+            <td><button class="detail-btn" data-shopid="1">Detail</button></td>
+            <td><button class="remove-btn danger" data-shopid="1">Remove</button></td>
+          </tr>
           -->
         </tbody>
       </table>
@@ -46,10 +46,10 @@
 
     <hr>
 
-    <!-- Add shop -->
     <section>
       <h2>Add Shop</h2>
 
+       <!-- Add shop -->
       <form id="newShopForm">
         <label>Shop Name
           <input id="shopNameInput" required>
