@@ -1,16 +1,90 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="en">
 <head>
-  <title>Shop Detail</title>
-  <script src="shopDetail.js"></script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>BobaFinder — Shop Detail</title>
+  <link rel="stylesheet" href="/styles.css">
 </head>
+
 <body>
-  <h2 id="shopName"></h2>
-  <p id="shopInfo"></p>
+  <nav class="topnav">
+    <div class="brand">BobaFinder</div>
+    <div class="navlinks">
+      <a href="/homepage.html">Home</a>
+      <a href="/shops.html" class="active">Shops</a>
+      <a href="/badges.html">Badges</a>
+      <a href="/profile.html">Profile</a>
+    </div>
+  </nav>
 
-  <h3>Drinks from this shop</h3>
-  <table border="1" id="drinkTable"></table>
+  <main class="container">
 
-  <button onclick="history.back()">⬅ Back</button>
+    <!-- Shop info -->
+    <section id="shopHeader">
+      <h1 id="shopDetailName">Shop Name</h1>
+      <p><strong>Location:</strong> <span id="shopDetailLocation"></span></p>
+      <p><strong>Description:</strong> <span id="shopDetailDesc"></span></p>
+    </section>
+
+    <!-- Projection section -->
+    <section>
+      <h2>Display Columns</h2>
+      <label><input type="checkbox" class="proj-col" value="drinkName" checked> Drink Name</label>
+      <label><input type="checkbox" class="proj-col" value="base" checked> Base</label>
+      <label><input type="checkbox" class="proj-col" value="topping" checked> Topping</label>
+      <button id="applyProjection" class="btn primary">Apply</button>
+    </section>
+
+    <!-- Drink table -->
+    <section>
+      <h2>Drinks</h2>
+      <table class="table" id="drinksTable">
+        <thead>
+          <tr id="drinksHeaderRow">
+            <th>Drink Name</th>
+            <th>Base</th>
+            <th>Topping</th>
+            <th></th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="drinksTableBody">
+          <!-- JS insert row -->
+        </tbody>
+      </table>
+    </section>
+
+    <hr>
+
+    <!-- Add and Edit drink -->
+    <section>
+      <h2 id="drinkFormTitle">Add Drink</h2>
+
+      <form id="drinkForm">
+        <label>Drink Name
+          <input id="drinkNameInput" required>
+        </label>
+
+        <label>Base
+          <input id="baseInput" required>
+        </label>
+
+        <label>Topping
+          <input id="toppingInput">
+        </label>
+
+        <div class="form-actions">
+          <button type="submit" class="btn primary" id="submitDrinkBtn">Submit</button>
+          <button type="button" id="cancelDrink" class="btn">Cancel</button>
+        </div>
+
+        <div id="drinkStatus" class="status"></div>
+      </form>
+    </section>
+
+  </main>
+
+  <script src="/shopDetail.js"></script>
 </body>
 </html>

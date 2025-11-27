@@ -1,18 +1,79 @@
-<table id="shopsTable"></table>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>BobaFinder — Shops</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
 
-<div id="editBox" style="display:none;">
-    <input id="drinkName">
-    <input id="base">
-    <input id="topping">
-    <input id="shopNameInput">
-    <input id="emailInput">
-    <button onclick="saveDrink()">Save</button>
-  </div>
+<body>
+  <nav class="topnav">
+    <div class="brand">BobaFinder</div>
+    <div class="navlinks">
+      <a href="/homepage.html">Home</a>
+      <a href="/shops.html" class="active">Shops</a>
+      <a href="/badges.html">Badges</a>
+      <a href="/profile.html">Profile</a>
+    </div>
+  </nav>
 
+  <main class="container">
 
-<label><input type="checkbox" class="colChk" value="drinkName"> drinkName</label>
-<label><input type="checkbox" class="colChk" value="base"> base</label>
-<label><input type="checkbox" class="colChk" value="topping"> topping</label>
-<label><input type="checkbox" class="colChk" value="shopName"> shopName</label>
-<label><input type="checkbox" class="colChk" value="email"> email</label>
-<button onclick="projection()">Show Selected Columns</button>
+    <section>
+      <h1>Shops</h1>
+
+      <!-- Shop list table -->
+      <table class="table" id="shopsTable">
+        <thead>
+          <tr>
+            <th>Shop Name</th>
+            <th></th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="shopsTableBody">
+          <!-- JS insert rows for automatically appear detail and remove button：
+          <tr>
+            <td>Gongcha</td>
+            <td><button class="detail-btn" data-shopid="1">Detail</button></td>
+            <td><button class="remove-btn danger" data-shopid="1">Remove</button></td>
+          </tr>
+          -->
+        </tbody>
+      </table>
+    </section>
+
+    <hr>
+
+    <section>
+      <h2>Add Shop</h2>
+
+       <!-- Add shop -->
+      <form id="newShopForm">
+        <label>Shop Name
+          <input id="shopNameInput" required>
+        </label>
+
+        <label>Location
+          <input id="locationInput" required>
+        </label>
+
+        <label>Description
+          <textarea id="descInput" rows="3"></textarea>
+        </label>
+
+        <div class="form-actions">
+          <button type="submit" class="btn primary">Submit</button>
+          <button type="button" id="cancelAddShop" class="btn">Cancel</button>
+        </div>
+
+        <div id="addShopStatus" class="status"></div>
+      </form>
+    </section>
+
+  </main>
+
+  <script src="/shops.js"></script>
+</body>
+</html>
