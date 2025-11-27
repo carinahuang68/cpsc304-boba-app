@@ -1,16 +1,67 @@
-<!DOCTYPE html>
-<html>
-<head>
-  <title>Shop Detail</title>
-  <script src="shopDetail.js"></script>
-</head>
-<body>
-  <h2 id="shopName"></h2>
-  <p id="shopInfo"></p>
+<main class="container">
 
-  <h3>Drinks from this shop</h3>
-  <table border="1" id="drinkTable"></table>
+  <!-- Shop -->
+  <section id="shopHeader">
+    <h1 id="shopDetailName">Shop Name</h1>
+    <p><strong>Location:</strong> <span id="shopDetailLocation"></span></p>
+    <p><strong>Description:</strong> <span id="shopDetailDesc"></span></p>
+  </section>
 
-  <button onclick="history.back()">⬅ Back</button>
-</body>
-</html>
+  <!-- Drink table -->
+  <section>
+    <h2>Drinks</h2>
+    <table class="table" id="drinksTable">
+      <thead>
+        <tr>
+          <th>Drink Name</th>
+          <th>Base</th>
+          <th>Topping</th>
+          <th></th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="drinksTableBody">
+        <!--：
+        <tr>
+          <td>Brown Sugar Milk Tea</td>
+          <td>Milk Tea</td>
+          <td>Boba</td>
+          <td><button class="edit-btn" data-drinkid="5">Edit</button></td>
+          <td><button class="delete-btn danger" data-drinkid="5">Delete</button></td>
+        </tr>
+        -->
+      </tbody>
+    </table>
+  </section>
+
+  <hr>
+
+  <!-- Add drink -->
+  <section>
+    <h2>Add Drink</h2>
+
+    <form id="drinkForm">
+      <label>Drink Name
+        <input id="drinkNameInput" required>
+      </label>
+
+      <label>Base
+        <input id="baseInput" required>
+      </label>
+
+      <label>Topping
+        <input id="toppingInput">
+      </label>
+
+      <div class="form-actions">
+        <button type="submit" class="btn primary">Submit</button>
+        <button type="button" id="cancelDrink" class="btn">Cancel</button>
+      </div>
+
+      <div id="drinkStatus" class="status"></div>
+    </form>
+  </section>
+
+</main>
+
+<script src="/shopDetail.js"></script>
