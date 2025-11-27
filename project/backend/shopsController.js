@@ -2,67 +2,53 @@ const express = require('express');
 const router = express.Router();
 const shopsService = require('./shopsService');
 
+//get shops
+router.get('/', async (req, res) => {
+  const shops = await shopsService.getAllShops();
+  res.json(shops);
+});
 
-//delete
-router.post('/shops/delete', async (req, res) => {
+// get shopName
+router.get('/:shopName', async (req, res) => {
+  const shop = await shopsService.getShopByName(req.params.shopName);
+  if (!shop) return res.json({ success: false, message: "Shop not found" });
+  res.json(shop);
+});
+
+// post shops
+router.post('/', async (req, res) => {
+  const { shopName, location, description } = req.body;
+
+  //not login in
+  if (!req.session.user) {
+    return res.json({ success: false, message: "Please login first." });
+  }
+
+  const user = req.session.user;
+
+  //Customer
+  if (!("VERIFIED" in user)) {
+    return res.json({ success: false, message: "Only shop owners can add shops." });
+  }
+
+  // No verified shopowner
+  if (user.VERIFIED !== 'Y') {
+    return res.json({ success: false, message: "Account not verified for adding shop." });
+  }
+
+  //shopname duplicate or not
+  if (await shopsService.shopNameExists(shopName)) {
+    return res.json({ success: false, message: "Shop name already exists." });
+  }
+
+  //add shops
   try {
-    const { shopName } = req.body;
-    const result = await shopsService.deleteShop(shopName);
-    res.json(result);
+    await shopsService.insertShop(shopName, location, description);
+    res.json({ success: true, message: "Shop created successfully." });
   } catch (err) {
-    console.log(err);
-    res.status(500).json({ error: 'delete failed' });
+    console.error(err);
+    res.json({ success: false, message: "Failed to create shop." });
   }
 });
-
-
-// update
-router.post('/shops/drink/update', async (req, res) => {
-  try {
-    const result = await shopsService.updateDrink(req.body);
-    res.json(result);
-  } catch (err) {
-    console.log(err);
-    res.status(500).json({ error: 'update failed' });
-  }
-});
-
-
-//projection
-router.post('/shops/drink/projection', async (req, res) => {
-  try {
-    const { columns } = req.body;
-    const result = await shopsService.projectionDrinks(columns);
-    res.json({ drinks: result });
-  } catch (err) {
-    console.log(err);
-    res.status(500).json({ error: 'projection failed' });
-  }
-});
-
-
-//shop detail
-router.get('/shops/detail/:shopName', async (req, res) => {
-  try {
-    const { shopName } = req.params;
-    const conn = await require('./db')();
-    const shop = await conn.execute(
-      `SELECT * FROM Shop WHERE shopName = :s`,
-      { s: shopName }
-    );
-    const drinks = await conn.execute(
-      `SELECT * FROM Drink WHERE shopName = :s`,
-      { s: shopName }
-    );
-    res.json({
-      shop: shop.rows[0] || null,
-      drinks: drinks.rows || []
-    });
-  } catch (e) {
-    console.log(e);
-    res.status(500).json({ error: "shop detail fetch failed" });
-  }
-});
-
 
 module.exports = router;

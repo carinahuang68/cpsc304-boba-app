@@ -1,41 +1,57 @@
-const oracle = require('./db'); 
+const { withOracleDB } = require('./db');
+const oracledb = require('oracledb');
 
-//delete shop
-async function deleteShop(shopName) {
-  return oracle(async (conn) => {
-    const sql = `DELETE FROM Shop WHERE shopName = :shopName`;
-    await conn.execute(sql, { shopName }, { autoCommit: true });
-    return { success: true };
-  });
-}
-
-// update for drinks
-async function updateDrink(data) {
-  return oracle(async (conn) => {
-    const sql = `
-      UPDATE Drink
-      SET base = :base,
-          topping = :topping,
-          drinkName = :drinkName,
-          shopName = :shopName,
-          email = :email
-      WHERE drinkID = :drinkID
-    `;
-    await conn.execute(sql, data, { autoCommit: true });
-    return { success: true };
-  });
-}
-
-//projection drinks for selecting columns 
-async function projectionDrinks(columns) {
-  return oracle(async (conn) => {
-    const allowed = ["drinkID","drinkName","base","topping","shopName","email"];
-    const col = columns.filter(c => allowed.includes(c));
-    const colStr = col.length ? col.join(",") : "*";
-    const sql = `SELECT ${colStr} FROM Drink`;
-    const result = await conn.execute(sql);
+//All shops
+async function getAllShops() {
+  return await withOracleDB(async (connection) => {
+    const result = await connection.execute(
+      `SELECT shopName FROM Shop ORDER BY shopName`,
+      [],
+      { outFormat: oracledb.OUT_FORMAT_OBJECT }
+    );
     return result.rows;
   });
 }
 
-module.exports = { deleteShop, updateDrink, projectionDrinks };
+//use shopname to get shop detail
+async function getShopByName(name) {
+  return await withOracleDB(async (connection) => {
+    const result = await connection.execute(
+      `SELECT shopName, location, description
+       FROM Shop
+       WHERE shopName = :name`,
+      [name],
+      { outFormat: oracledb.OUT_FORMAT_OBJECT }
+    );
+    return result.rows[0];
+  });
+}
+
+//should not have duplicate shopname
+async function shopNameExists(name) {
+  return await withOracleDB(async (connection) => {
+    const r = await connection.execute(
+      `SELECT COUNT(*) FROM Shop WHERE shopName = :name`,
+      [name]
+    );
+    return r.rows[0][0] > 0;
+  });
+}
+
+// add shops
+async function insertShop(name, location, description) {
+  return await withOracleDB(async (connection) => {
+    await connection.execute(
+      `INSERT INTO Shop (shopName, location, description)
+       VALUES (:name, :loc, :desc)`,
+      { name, loc: location, desc: description }
+    );
+  });
+}
+
+module.exports = {
+  getAllShops,
+  getShopByName,
+  insertShop,
+  shopNameExists
+};
