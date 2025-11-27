@@ -15,10 +15,66 @@ document.addEventListener('DOMContentLoaded', () => {
     const shopSelect = document.getElementById('shopInput');
     const drinkSelect = document.getElementById('drinkInput');
 
+    const topShopsList = document.getElementById('topShopsList');
+
+
     if (!reviewsList) return;
     if (loadMoreBtn) loadMoreBtn.style.display = 'none';
 
-    // ---------- load shops into dropdown ----------
+    // ---------- Aggregation with GROUP BY and HAVING: render top shops ----------
+    function renderTopShops(rows) {
+        if (!topShopsList) return;
+
+        if (!rows || rows.length === 0) {
+            topShopsList.innerHTML = '<p>No shops meet this rating threshold.</p>';
+            return;
+        }
+
+        topShopsList.innerHTML = '';
+        const list = document.createElement('ul');
+        list.className = 'topshops-ul';
+
+        rows.forEach((r) => {
+            const shopName = r.SHOPNAME || r.shopName;
+            const avgRating = r.AVGRATING ?? r.avgRating;
+            const numReviews = r.NUMREVIEWS ?? r.numReviews;
+
+            const li = document.createElement('li');
+            li.innerHTML = `
+      <strong>${shopName}</strong>
+      — average rating: ${Number(avgRating).toFixed(2)}
+      (${numReviews} review${numReviews === 1 ? '' : 's'})
+    `;
+            list.appendChild(li);
+        });
+
+        topShopsList.appendChild(list);
+    }
+
+
+    // ---------- Aggregation with GROUP BY and HAVING: load top shops from backend ----------
+    async function loadTopShops() {
+        if (!topShopsList) return;
+
+        topShopsList.innerHTML = '<p>Loading top shops...</p>';
+
+        try {
+            const res = await fetch('/reviews/top-shops');
+            if (!res.ok) {
+                topShopsList.innerHTML = '<p>Error loading top shops.</p>';
+                return;
+            }
+            const data = await res.json();
+            renderTopShops(data);
+        } catch (err) {
+            console.error('Error loading top shops:', err);
+            topShopsList.innerHTML = '<p>Error loading top shops.</p>';
+        }
+    }
+
+
+
+    // ---------- INSERT to PostedReview: load shops into dropdown ----------
     async function loadShops() {
         if (!shopSelect) return;
         try {
@@ -49,7 +105,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // ---------- load drinks for a given shop into dropdown ----------
+    // ---------- INSERT to PostedReview: load drinks for a chosen shop into dropdown ----------
     async function loadDrinksForShop(shopName) {
         if (!drinkSelect) return;
         if (!shopName) {
@@ -91,7 +147,7 @@ document.addEventListener('DOMContentLoaded', () => {
     loadShops();
 
 
-    // ---------- helper: nice date format ----------
+    // ---------- helper: date formating for reviews ----------
     function formatDate(dt) {
         try {
             const d = new Date(dt);
@@ -202,7 +258,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // ---------- post review ----------
+    // ---------- INSERT to PostedReview: post review ----------
     if (reviewForm && postStatus) {
         reviewForm.addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -212,8 +268,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 drinkName: document.getElementById('drinkInput').value,
                 rating: parseInt(document.getElementById('ratingInput').value),
                 reviewComment: document.getElementById('textInput').value,
-
-                // ↓ NEW FIELDS
                 price: parseFloat(document.getElementById('priceInput').value) || undefined,
                 iceLevel: parseInt(document.getElementById('iceInput').value) || undefined,
                 sugarLevel: parseInt(document.getElementById('sugarInput').value) || undefined,
@@ -232,8 +286,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 if (result.success) {
                     reviewForm.reset();
-                    // reload using current filters
                     loadReviewsFromFilters();
+                    loadTopShops(); 
                 }
             } catch {
                 postStatus.textContent = 'Network error posting review.';
@@ -249,6 +303,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // ---------- initial load: no filters → latest 10 ----------
     loadReviewsFromFilters();
+    loadTopShops();
 });

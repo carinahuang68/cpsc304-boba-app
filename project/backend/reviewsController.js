@@ -132,5 +132,20 @@ router.get('/reviews/drinks', async (req, res) => {
     }
 });
 
+// ---------- GET /reviews/top-shops ----------
+//
+// Returns shops whose AVG(rating) >= 4.0
+
+router.get('/reviews/top-shops', async (req, res) => {
+    try {
+        const rows = await reviewsService.getTopShops();
+        res.json(rows);
+    } catch (err) {
+        console.error('Error in /reviews/top-shops:', err);
+        res.status(500).json({ error: 'Failed to load top shops' });
+    }
+});
+
+
 
 module.exports = router;
