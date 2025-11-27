@@ -182,7 +182,7 @@ async function searchReviews({ rating = null, shopName = null, drinkName = null 
     });
 }
 
-// ---------- Aggregation with GROUP BY and HAVING (shops with avg rating >= 4) ----------
+// ---------- Aggregation with HAVING (shops with avg rating >= 4) ----------
 
 async function getTopShops() {
     return await withOracleDB(async (connection) => {

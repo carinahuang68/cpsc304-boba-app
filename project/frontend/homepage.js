@@ -21,7 +21,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!reviewsList) return;
     if (loadMoreBtn) loadMoreBtn.style.display = 'none';
 
-    // ---------- Aggregation with GROUP BY and HAVING: render top shops ----------
+    // ---------- Aggregation with HAVING: render top shops ----------
     function renderTopShops(rows) {
         if (!topShopsList) return;
 
