@@ -1,3 +1,4 @@
+// shops
 async function loadShops() {
   try {
     const res = await fetch("/shops");
@@ -24,6 +25,7 @@ async function loadShops() {
   }
 }
 
+//detail
 function attachDetailHandlers() {
   document.querySelectorAll(".detail-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -33,6 +35,7 @@ function attachDetailHandlers() {
   });
 }
 
+// remove
 function attachRemoveHandlers() {
   document.querySelectorAll(".remove-btn").forEach((btn) => {
     btn.addEventListener("click", async () => {
@@ -41,7 +44,9 @@ function attachRemoveHandlers() {
       if (!confirmed) return;
 
       try {
-        const res = await fetch(`/shops/${encodeURIComponent(shopName)}`, { method: "DELETE" });
+        const res = await fetch(`/shops/${encodeURIComponent(shopName)}`, {
+          method: "DELETE"
+        });
         const data = await res.json();
 
         if (!data.success) {
@@ -57,3 +62,58 @@ function attachRemoveHandlers() {
     });
   });
 }
+
+//  Add Shop 
+function setupAddShopForm() {
+  const form = document.getElementById("newShopForm");
+  const nameInput = document.getElementById("shopNameInput");
+  const locationInput = document.getElementById("locationInput");
+  const descInput = document.getElementById("descInput");
+  const statusDiv = document.getElementById("addShopStatus");
+  const cancelBtn = document.getElementById("cancelAddShop");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    statusDiv.textContent = "";
+
+    const payload = {
+      shopName: nameInput.value.trim(),
+      location: locationInput.value.trim(),
+      description: descInput.value.trim(),
+    };
+
+    if (!payload.shopName || !payload.location) {
+      statusDiv.textContent = "Shop name and location are required.";
+      return;
+    }
+
+    try {
+      const res = await fetch("/shops", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await res.json();
+      statusDiv.textContent = data.message;
+
+      if (!data.success) return;
+
+      form.reset();
+      await loadShops();
+    } catch (err) {
+      console.error(err);
+      statusDiv.textContent = "Failed to add shop.";
+    }
+  });
+
+  cancelBtn.addEventListener("click", () => {
+    form.reset();
+    statusDiv.textContent = "";
+  });
+}
+
+window.addEventListener("load", () => {
+  loadShops();
+  setupAddShopForm();
+});
