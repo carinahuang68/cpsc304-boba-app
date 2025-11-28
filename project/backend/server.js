@@ -19,7 +19,9 @@ const loadEnvFile = require('../utils/envUtil');
 const envVariables = loadEnvFile('./.env');
 
 const app = express();
-const PORT = envVariables.PORT || 65534;  // Adjust the PORT if needed (e.g., if you encounter a "port already occupied" error)
+// const PORT = envVariables.PORT || 65534;  // Adjust the PORT if needed (e.g., if you encounter a "port already occupied" error)
+
+const PORT = 65532;
 
 // Middleware setup
 // app.use(express.static('../frontend'));  // Serve static files from the 'public' directory
