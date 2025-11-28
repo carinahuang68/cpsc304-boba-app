@@ -1,78 +1,81 @@
 <!doctype html>
 <html lang="en">
+
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>BobaFinder — Shop Detail</title>
-  <link rel="stylesheet" href="/styles.css">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>BobaFinder — Shop Detail</title>
+    <link rel="stylesheet" href="/styles.css">
 </head>
 
 <body>
-  <div id="navbar"></div>
+    <div id="header"></div>
+    <div id="navbar"></div>
 
-  <main class="container">
+    <main class="container my-4">
 
-    <section>
-      <h1 id="shopNameHeader">Shop Name</h1>
-      <p><strong>Location:</strong> <span id="locationText"></span></p>
-      <p><strong>Description:</strong> <span id="descriptionText"></span></p>
-    </section>
+        <section>
+            <h1 id="shopNameHeader">Shop Name</h1>
+            <p><strong>Location:</strong> <span id="locationText"></span></p>
+            <p><strong>Description:</strong> <span id="descriptionText"></span></p>
+        </section>
 
-    <hr>
+        <hr>
 
-    <!-- Projection -->
-    <section>
-      <h2>Select Drink Columns</h2>
-      <form id="projectionForm">
-        <label><input type="checkbox" name="cols" value="drinkName" checked> Drink Name</label>
-        <label><input type="checkbox" name="cols" value="base" checked> Base</label>
-        <label><input type="checkbox" name="cols" value="topping" checked> Topping</label>
-        <button type="submit" class="btn primary">Apply</button>
-      </form>
-    </section>
+        <!-- Projection -->
+        <section>
+            <h2>Select Drink Columns</h2>
+            <form id="projectionForm">
+                <label><input type="checkbox" name="cols" value="drinkName" checked> Drink Name</label>
+                <label><input type="checkbox" name="cols" value="base" checked> Base</label>
+                <label><input type="checkbox" name="cols" value="topping" checked> Topping</label>
+                <button type="submit" class="btn primary">Apply</button>
+            </form>
+        </section>
 
-    <hr>
+        <hr>
 
-    <!-- Drinks table -->
-    <section>
-      <h2>Drinks</h2>
-      <table class="table" id="drinksTable">
-        <thead>
-          <tr id="drinksHeaderRow">
-          </tr>
-        </thead>
-        <tbody id="drinksTableBody"></tbody>
-      </table>
-    </section>
+        <!-- Drinks table -->
+        <section>
+            <h2>Drinks</h2>
+            <table class="table" id="drinksTable">
+                <thead>
+                    <tr id="drinksHeaderRow">
+                    </tr>
+                </thead>
+                <tbody id="drinksTableBody"></tbody>
+            </table>
+        </section>
 
-    <hr>
+        <hr>
 
-    <!-- Add / Edit Drink -->
-    <section>
-      <h2 id="drinkFormTitle">Add Drink</h2>
+        <!-- Add / Edit Drink -->
+        <section>
+            <h2 id="drinkFormTitle">Add Drink</h2>
 
-      <form id="drinkForm">
-        <label>Drink Name
-          <input id="drinkNameInput" required />
-        </label>
-        <label>Base
-          <input id="baseInput" required />
-        </label>
-        <label>Topping
-          <input id="toppingInput" required />
-        </label>
+            <form id="drinkForm">
+                <label>Drink Name
+                    <input id="drinkNameInput" required />
+                </label>
+                <label>Base
+                    <input id="baseInput" required />
+                </label>
+                <label>Topping
+                    <input id="toppingInput" required />
+                </label>
 
-        <div class="form-actions">
-          <button type="submit" class="btn primary">Submit</button>
-          <button type="button" id="cancelDrink" class="btn">Cancel</button>
-        </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn primary">Submit</button>
+                    <button type="button" id="cancelDrink" class="btn">Cancel</button>
+                </div>
 
-        <div id="drinkStatus" class="status"></div>
-      </form>
-    </section>
+                <div id="drinkStatus" class="status"></div>
+            </form>
+        </section>
 
-  </main>
-  <script src="/navbar.js"></script>
-  <script src="/shopDetail.js"></script>
+    </main>
+    <script src="/navbar.js"></script>
+    <script src="/shopDetail.js"></script>
 </body>
+
 </html>
