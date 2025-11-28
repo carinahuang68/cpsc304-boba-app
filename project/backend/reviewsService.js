@@ -1,20 +1,21 @@
 const oracledb = require('oracledb');
 const { withOracleDB } = require('./db');
 
-// insert into PostedReview; ensure customization row exists
+// insert into PostedReview
 async function insertReview({
     shopName,
     drinkName,
     rating,
     reviewComment,
-    price = 5.0,
+    price,
     post_email,
-    iceLevel = 0,
-    sugarLevel = 0,
-    drinkSize = 'Medium',
-    extraTopping = 'None',
+    iceLevel,
+    sugarLevel,
+    drinkSize,
+    extraTopping,
 }) {
     return await withOracleDB(async (connection) => {
+        // 1. find drinkID from Drink
         const drinkResult = await connection.execute(
             `SELECT drinkID
              FROM Drink
@@ -24,21 +25,13 @@ async function insertReview({
         );
 
         if (!drinkResult.rows || drinkResult.rows.length === 0) {
+            // no such drink; reject insert
             return false;
         }
         const drinkID = drinkResult.rows[0][0];
 
-        const custResult = await connection.execute(
-            `SELECT 1
-             FROM Customization
-             WHERE iceLevel     = :iceLevel
-               AND sugarLevel   = :sugarLevel
-               AND drinkSize    = :drinkSize
-               AND extraTopping = :extraTopping`,
-            { iceLevel, sugarLevel, drinkSize, extraTopping },
-        );
-
-        if (!custResult.rows || custResult.rows.length === 0) {
+        // 2. insert into Customization (duplicates auto ignored)
+        try {
             await connection.execute(
                 `INSERT INTO Customization (
                      iceLevel,
@@ -54,8 +47,12 @@ async function insertReview({
                  )`,
                 { iceLevel, sugarLevel, drinkSize, extraTopping },
             );
+        } catch (err) {
+            // Ignore duplicate errors
+            console.log('Customization insert error (ignored)', err);
         }
-
+        
+        // 3. insert the review into PostedReview
         const result = await connection.execute(
             `INSERT INTO PostedReview (
                  reviewID,
@@ -100,7 +97,7 @@ async function insertReview({
 
         return result.rowsAffected > 0;
     }).catch((err) => {
-        console.log('insertReview error:', err);
+        console.log('PostedReview insert error:', err);
         return false;
     });
 }

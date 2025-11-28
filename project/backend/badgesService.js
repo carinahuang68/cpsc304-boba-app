@@ -1,4 +1,4 @@
-const { withOracleDB, testOracleConnection } = require('./db');
+const { withOracleDB } = require('./db');
 const oracledb = require('oracledb');
 
 // JOIN

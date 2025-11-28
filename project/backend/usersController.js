@@ -26,7 +26,6 @@ router.get('/user', async (req, res) => {
     if (req.session.user) {
         res.json({success: true, user: req.session.user})
     } else {
-        console.log("failed");
         res.json({success: false, message: "Failed to fetch user"});
     }
 });

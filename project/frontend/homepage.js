@@ -340,10 +340,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
 
                 if (buttonsWrapper) {
-                    buttonsWrapper.appendChild(makeReactionButton('Like'));
-                    buttonsWrapper.appendChild(makeReactionButton('Love'));
-                    buttonsWrapper.appendChild(makeReactionButton('Wow'));
-                    buttonsWrapper.appendChild(makeReactionButton('Laugh'));
+                    buttonsWrapper.appendChild(makeReactionButton('👍'));
+                    buttonsWrapper.appendChild(makeReactionButton('❤️'));
+                    buttonsWrapper.appendChild(makeReactionButton('😮'));
+                    buttonsWrapper.appendChild(makeReactionButton('😂'));
 
                     const clearBtn = document.createElement('button');
                     clearBtn.type = 'button';

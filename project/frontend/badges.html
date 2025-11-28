@@ -11,47 +11,34 @@
 </head>
 
 <body>
-    <div class="mb-4 alert alert-warning" role="alert">
-        Note: Click 'Get Achievers' to update badge progress before searching!
-    </div>
-    <form action="" id="search">
-        <label for="search-name">Search Badges by Nickname: </label>
-        <input type="text" id="search-name" required>
-        <button class="btn btn-primary btn-sm">confirm</button>
-    </form>
-    <div id="earn-msg" class="d-none text-danger">
-        No badge or user found
-    </div>
-    <div class="py-3 d-none" id="search-result">
-        <h3><span id="name"></span>'s Badges</h1>
-            <ul id="badges"></ul>
-            <button class="btn btn-secondary" id="close-btn">Close</button>
-    </div>
-
-    <div class="py-5">
-        <h1>All Badges</h1>
-        <div id="badge-list">
-
+    <div id="header"></div>
+    <div id="navbar"></div>
+    <main class="container my-4">
+        <div class="mb-4 alert alert-warning" role="alert">
+            Note: Click 'Get Achievers' to update badge progress before searching!
         </div>
-        <!-- <div class="pt-4">
-            <h2>Reviewer Lv1</h2>
-            <p>Criteria: Wrote first review</p>
-            <button class="btn btn-info btn-sm">Get Achievers</button>
+        <form action="" id="search">
+            <label for="search-name">Search Badges by Nickname: </label>
+            <input type="text" id="search-name" required>
+            <button class="btn btn-primary btn-sm">confirm</button>
+        </form>
+        <div id="earn-msg" class="d-none text-danger">
+            No badge or user found
         </div>
-        <div class="pt-4">
-            <h2>Top Reactor</h2>
-            <p>Criteria: Reacted to all reviews</p>
-            <button class="btn btn-info btn-sm">Get Achievers</button>
+        <div class="py-3 d-none" id="search-result">
+            <h3><span id="name"></span>'s Badges</h1>
+                <ul id="badges"></ul>
+                <button class="btn btn-secondary" id="close-btn">Close</button>
         </div>
-        <div class="pt-4">
-            <h2>Top Achiever</h2>
-            <p>Criteria: Earned the most number of badges</p>
-            <button class="btn btn-info btn-sm">Get Achievers</button>
-        </div> -->
-    </div>
+    
+        <div class="py-5">
+            <h1>All Badges</h1>
+            <div id="badge-list"></div>
+        </div>
+    </main>
 
-
-    <script defer src="badges.js"></script>
+    <script defer src="/navbar.js"></script>
+    <script defer src="/badges.js"></script>
 </body>
 
 </html>
