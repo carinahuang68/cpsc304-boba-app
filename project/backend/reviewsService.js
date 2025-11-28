@@ -51,6 +51,7 @@ async function insertReview({
             // Ignore duplicate errors
             console.log('Customization insert error (ignored)', err);
         }
+        
         // 3. insert the review into PostedReview
         const result = await connection.execute(
             `INSERT INTO PostedReview (
