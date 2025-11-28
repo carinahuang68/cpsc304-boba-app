@@ -8,23 +8,29 @@
     <link rel="stylesheet" href="styles.css"> 
 </head>
 <body>
-    <div class="profile">
-        <h1>Customer Profile</h1>
-        <div class="profile-detail">
-            <p>Nickname: <span id="c-nickname"></span></p>
-            <p>Email: <span id="c-email"></span></p>
-            <h2>Badges</h2>
-            <ul id="profile-badges"></ul>
-            <p class="d-none" id="no-badge">No Badges</p>
-            <h2>Reviews</h2>
-            <p># of Reviews: <span id="num-review"></span></p>
+    <div id="header"></div>
+    <div id="navbar"></div>
+    <main class="container my-4">
+        <div class="profile">
+            <h1>Customer Profile</h1>
+            <div class="profile-detail">
+                <p>Nickname: <span id="c-nickname"></span></p>
+                <p>Email: <span id="c-email"></span></p>
+                <h2>Badges</h2>
+                <ul id="profile-badges"></ul>
+                <p class="d-none" id="no-badge">No Badges</p>
+                <h2>Reviews</h2>
+                <p># of Reviews: <span id="num-review"></span></p>
+            </div>
+            <div class="py-3">
+                <button class="btn btn-danger" id="logout-btn">Logout</button>
+            </div>
         </div>
-        <div class="py-3">
-            <button class="btn btn-danger" id="logout-btn">Logout</button>
-        </div>
-    </div>
-    <script defer src="customerProfile.js"></script>
-    <script src="checkdb.js"></script>
+    </main>
+    
+    <script defer src="/navbar.js"></script>
+    <script defer src="/customerProfile.js"></script>
+    <script src="/checkdb.js"></script>
 
 </body>
 </html>
