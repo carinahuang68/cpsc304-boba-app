@@ -1,7 +1,7 @@
 const { withOracleDB } = require('./db');
 const oracledb = require('oracledb');
 
-//All shops
+// all shops
 async function getAllShops() {
   return await withOracleDB(async (connection) => {
     const result = await connection.execute(
@@ -13,7 +13,7 @@ async function getAllShops() {
   });
 }
 
-//use shopname to get shop detail
+// shop detail
 async function getShopByName(name) {
   return await withOracleDB(async (connection) => {
     const result = await connection.execute(
@@ -27,7 +27,7 @@ async function getShopByName(name) {
   });
 }
 
-//should not have duplicate shopname
+// shopName duplicate
 async function shopNameExists(name) {
   return await withOracleDB(async (connection) => {
     const r = await connection.execute(
@@ -38,7 +38,7 @@ async function shopNameExists(name) {
   });
 }
 
-// add shops
+// add shop
 async function insertShop(name, location, description) {
   return await withOracleDB(async (connection) => {
     await connection.execute(
@@ -49,9 +49,27 @@ async function insertShop(name, location, description) {
   });
 }
 
+// Delete shop and drinks 
+async function deleteShopWithDrinks(name) {
+  return await withOracleDB(async (connection) => {
+    // delete drinks first (because FK might not be cascade)
+    await connection.execute(
+      `DELETE FROM Drink WHERE shopName = :name`,
+      [name]
+    );
+
+    // delete shop
+    await connection.execute(
+      `DELETE FROM Shop WHERE shopName = :name`,
+      [name]
+    );
+  });
+}
+
 module.exports = {
   getAllShops,
   getShopByName,
   insertShop,
+  deleteShopWithDrinks,
   shopNameExists
 };
