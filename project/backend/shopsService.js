@@ -1,7 +1,7 @@
 const { withOracleDB } = require('./db');
 const oracledb = require('oracledb');
 
-// get all shops (for shops.html table)
+// all shops
 async function getAllShops() {
   return await withOracleDB(async (connection) => {
     const result = await connection.execute(
@@ -15,16 +15,16 @@ async function getAllShops() {
   });
 }
 
-// get single shop detail — JOIN AtLocation
+// detail of one shop 
 async function getShopByName(name) {
   return await withOracleDB(async (connection) => {
     const result = await connection.execute(
-      `SELECT s.shopName,
-              s.description,
-              a.address,
-              a.region
+      `SELECT 
+         s.shopName AS "shopName",
+         s.description AS "description",
+         l.address AS "address"
        FROM Shop s
-       JOIN AtLocation a ON s.shopName = a.shopName
+       LEFT JOIN AtLocation l ON s.shopName = l.shopName
        WHERE s.shopName = :name`,
       [name],
       { outFormat: oracledb.OUT_FORMAT_OBJECT }
@@ -33,7 +33,7 @@ async function getShopByName(name) {
   });
 }
 
-// duplicate shopName check
+// Check duplicate shopName
 async function shopNameExists(name) {
   return await withOracleDB(async (connection) => {
     const r = await connection.execute(
@@ -44,29 +44,24 @@ async function shopNameExists(name) {
   });
 }
 
-// insert into Shop
-async function insertShop(name, description) {
+// Insert new shop + location
+async function insertShop(name, address, description) {
   return await withOracleDB(async (connection) => {
     await connection.execute(
       `INSERT INTO Shop (shopName, description)
        VALUES (:name, :desc)`,
       { name, desc: description }
     );
-  });
-}
 
-// insert into AtLocation
-async function insertLocation(name, address) {
-  return await withOracleDB(async (connection) => {
     await connection.execute(
-      `INSERT INTO AtLocation (address, region, shopName)
-       VALUES (:addr, NULL, :name)`,
+      `INSERT INTO AtLocation (address, shopName)
+       VALUES (:addr, :name)`,
       { addr: address, name }
     );
   });
 }
 
-// delete drinks + shop
+// Delete shop + drinks
 async function deleteShopWithDrinks(name) {
   return await withOracleDB(async (connection) => {
     await connection.execute(`DELETE FROM Drink WHERE shopName = :name`, [name]);
@@ -77,8 +72,7 @@ async function deleteShopWithDrinks(name) {
 module.exports = {
   getAllShops,
   getShopByName,
-  shopNameExists,
   insertShop,
-  insertLocation,
-  deleteShopWithDrinks
+  deleteShopWithDrinks,
+  shopNameExists
 };

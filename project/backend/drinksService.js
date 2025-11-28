@@ -1,12 +1,22 @@
 const { withOracleDB } = require('./db');
 const oracledb = require('oracledb');
 
-// drinks with selection
+// drinks with projection
 async function getDrinks(shopName, cols) {
-  const selected = cols && cols.length > 0 ? cols.join(", ") : "drinkName, base, topping";
+  let selected;
+
+  if (cols && cols.length > 0) {
+    selected = cols.map(c => `${c} AS "${c}"`).join(", ");
+  } else {
+    selected = `drinkName AS "drinkName", base AS "base", topping AS "topping"`;
+  }
+
   return await withOracleDB(async (connection) => {
     const result = await connection.execute(
-      `SELECT ${selected} FROM Drink WHERE shopName = :name ORDER BY drinkName`,
+      `SELECT ${selected}
+       FROM Drink 
+       WHERE shopName = :name
+       ORDER BY drinkName`,
       [shopName],
       { outFormat: oracledb.OUT_FORMAT_OBJECT }
     );
@@ -14,11 +24,11 @@ async function getDrinks(shopName, cols) {
   });
 }
 
-// one drink
+// one drink for editing
 async function getDrink(shopName, drinkName) {
   return await withOracleDB(async (connection) => {
     const result = await connection.execute(
-      `SELECT drinkName, base, topping
+      `SELECT drinkName AS "drinkName", base AS "base", topping AS "topping"
        FROM Drink
        WHERE shopName = :s AND drinkName = :d`,
       [shopName, drinkName],
@@ -28,7 +38,7 @@ async function getDrink(shopName, drinkName) {
   });
 }
 
-// Check duplicate
+// duplicate check
 async function drinkExists(shopName, drinkName) {
   return await withOracleDB(async (connection) => {
     const result = await connection.execute(
@@ -39,18 +49,23 @@ async function drinkExists(shopName, drinkName) {
   });
 }
 
-// add drink
+// Insert drink with auto generated drinkID
 async function insertDrink(shopName, drinkName, base, topping) {
   return await withOracleDB(async (connection) => {
+    const r = await connection.execute(
+      `SELECT NVL(MAX(drinkID), 0) + 1 FROM Drink`
+    );
+    const newID = r.rows[0][0];
+
     await connection.execute(
-      `INSERT INTO Drink (shopName, drinkName, base, topping)
-       VALUES (:s, :d, :b, :t)`,
-      { s: shopName, d: drinkName, b: base, t: topping }
+      `INSERT INTO Drink (drinkID, shopName, drinkName, base, topping, createDate)
+       VALUES (:id, :s, :d, :b, :t, SYSDATE)`,
+      { id: newID, s: shopName, d: drinkName, b: base, t: topping }
     );
   });
 }
 
-// Update drink
+// update
 async function updateDrink(shopName, drinkName, base, topping) {
   return await withOracleDB(async (connection) => {
     await connection.execute(
@@ -62,7 +77,7 @@ async function updateDrink(shopName, drinkName, base, topping) {
   });
 }
 
-// Delete drink
+// delete
 async function deleteDrink(shopName, drinkName) {
   return await withOracleDB(async (connection) => {
     await connection.execute(

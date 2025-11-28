@@ -3,9 +3,9 @@ const router = express.Router();
 const drinksService = require('./drinksService');
 
 // drinks for projection
-router.get('/:shopName/drinks', async (req, res) => {
+router.get('/shops/:shopName/drinks', async (req, res) => {
   const shopName = req.params.shopName;
-  const cols = req.query.cols; // array from checkboxes
+  const cols = req.query.cols;
 
   try {
     const drinks = await drinksService.getDrinks(shopName, cols);
@@ -16,40 +16,27 @@ router.get('/:shopName/drinks', async (req, res) => {
   }
 });
 
-// edit for one drink
-router.get('/:shopName/drinks/:drinkName', async (req, res) => {
+// one drink for editing
+router.get('/shops/:shopName/drinks/:drinkName', async (req, res) => {
   const { shopName, drinkName } = req.params;
   const drink = await drinksService.getDrink(shopName, drinkName);
   if (!drink) return res.json({ success: false, message: "Drink not found" });
   res.json(drink);
 });
 
-// Add drink
-router.post('/:shopName/drinks', async (req, res) => {
+// add drink
+router.post('/shops/:shopName/drinks', async (req, res) => {
   const { shopName } = req.params;
   const { drinkName, base, topping } = req.body;
 
-  // login
-  if (!req.session.user) {
-    return res.json({ success: false, message: "Please login first." });
-  }
+  if (!req.session.user) return res.json({ success: false, message: "Please login first." });
 
   const user = req.session.user;
+  if (!("VERIFIED" in user)) return res.json({ success: false, message: "Only shop owners can add drinks." });
+  if (user.VERIFIED !== 'Y') return res.json({ success: false, message: "Account not verified to add drinks." });
 
-  // Customer
-  if (!("VERIFIED" in user)) {
-    return res.json({ success: false, message: "Only shop owners can add drinks." });
-  }
-
-  // ShopOwner not verified
-  if (user.VERIFIED !== 'Y') {
-    return res.json({ success: false, message: "Account not verified to add drinks." });
-  }
-
-  // Duplicate drink
-  if (await drinksService.drinkExists(shopName, drinkName)) {
+  if (await drinksService.drinkExists(shopName, drinkName))
     return res.json({ success: false, message: "Drink already exists." });
-  }
 
   try {
     await drinksService.insertDrink(shopName, drinkName, base, topping);
@@ -60,24 +47,16 @@ router.post('/:shopName/drinks', async (req, res) => {
   }
 });
 
-// Update drink
-router.put('/:shopName/drinks/:drinkName', async (req, res) => {
+// update drink
+router.put('/shops/:shopName/drinks/:drinkName', async (req, res) => {
   const { shopName, drinkName } = req.params;
   const { base, topping } = req.body;
 
-  if (!req.session.user) {
-    return res.json({ success: false, message: "Please login first." });
-  }
+  if (!req.session.user) return res.json({ success: false, message: "Please login first." });
 
   const user = req.session.user;
-
-  if (!("VERIFIED" in user)) {
-    return res.json({ success: false, message: "Only shop owners can update drinks." });
-  }
-
-  if (user.VERIFIED !== 'Y') {
-    return res.json({ success: false, message: "Account not verified to update drinks." });
-  }
+  if (!("VERIFIED" in user)) return res.json({ success: false, message: "Only shop owners can update drinks." });
+  if (user.VERIFIED !== 'Y') return res.json({ success: false, message: "Account not verified to update drinks." });
 
   try {
     await drinksService.updateDrink(shopName, drinkName, base, topping);
@@ -88,23 +67,15 @@ router.put('/:shopName/drinks/:drinkName', async (req, res) => {
   }
 });
 
-// Delete drink
-router.delete('/:shopName/drinks/:drinkName', async (req, res) => {
+// delete
+router.delete('/shops/:shopName/drinks/:drinkName', async (req, res) => {
   const { shopName, drinkName } = req.params;
 
-  if (!req.session.user) {
-    return res.json({ success: false, message: "Please login first." });
-  }
+  if (!req.session.user) return res.json({ success: false, message: "Please login first." });
 
   const user = req.session.user;
-
-  if (!("VERIFIED" in user)) {
-    return res.json({ success: false, message: "Only shop owners can delete drinks." });
-  }
-
-  if (user.VERIFIED !== 'Y') {
-    return res.json({ success: false, message: "Account not verified to delete drinks." });
-  }
+  if (!("VERIFIED" in user)) return res.json({ success: false, message: "Only shop owners can delete drinks." });
+  if (user.VERIFIED !== 'Y') return res.json({ success: false, message: "Account not verified to delete drinks." });
 
   try {
     await drinksService.deleteDrink(shopName, drinkName);

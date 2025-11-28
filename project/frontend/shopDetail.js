@@ -4,7 +4,7 @@ const shopName = urlParams.get("shopName");
 let currentProjection = ["drinkName", "base", "topping"];
 let editingDrinkName = null;
 
-/* ===== SHOP INFO ===== */
+//shop
 async function loadShopInfo() {
   try {
     const res = await fetch(`/shops/${encodeURIComponent(shopName)}`);
@@ -12,14 +12,14 @@ async function loadShopInfo() {
     if (!data || !data.shopName) return;
 
     document.getElementById("shopNameHeader").textContent = data.shopName;
-    document.getElementById("locationText").textContent = data.address ?? "";
+    document.getElementById("locationText").textContent = data.address;   // ← ONLY address
     document.getElementById("descriptionText").textContent = data.description ?? "";
   } catch (err) {
     console.error("Failed to load shop info", err);
   }
 }
 
-/* ===== DRINK TABLE ===== */
+//drink table
 async function loadDrinks() {
   try {
     const qs = currentProjection.map(c => `cols=${encodeURIComponent(c)}`).join("&");
@@ -37,7 +37,7 @@ async function loadDrinks() {
         col === "base" ? "Base" : "Topping";
       headRow.appendChild(th);
     });
-    headRow.innerHTML += "<th></th><th></th>"; // edit + delete
+    headRow.innerHTML += "<th></th><th></th>"; // edit / delete
 
     body.innerHTML = "";
     drinks.forEach(d => {
@@ -61,7 +61,7 @@ async function loadDrinks() {
   }
 }
 
-/* ===== BUTTON HANDLERS ===== */
+//edit + delete button
 function attachDrinkRowHandlers() {
   document.querySelectorAll(".edit-btn").forEach(btn => {
     btn.addEventListener("click", () => beginEditDrink(btn.dataset.name));
@@ -72,7 +72,7 @@ function attachDrinkRowHandlers() {
   });
 }
 
-/* ===== ADD / UPDATE DRINK ===== */
+//add + update drink
 async function addOrUpdateDrink(evt) {
   evt.preventDefault();
   const status = document.getElementById("drinkStatus");
@@ -98,42 +98,32 @@ async function addOrUpdateDrink(evt) {
 
     const data = await res.json();
     status.textContent = data.message;
-
     if (!data.success) return;
 
     resetDrinkForm();
-    await loadDrinks();
+    loadDrinks();
   } catch (err) {
     console.error(err);
     status.textContent = "Request failed.";
   }
 }
 
-/* ===== DELETE DRINK ===== */
+//delete drink
 async function deleteDrink(drinkName) {
   const confirmed = window.confirm("Delete this drink?");
   if (!confirmed) return;
 
-  try {
-    const res = await fetch(
-      `/shops/${encodeURIComponent(shopName)}/drinks/${encodeURIComponent(drinkName)}`,
-      { method: "DELETE" }
-    );
-    const data = await res.json();
+  const res = await fetch(
+    `/shops/${encodeURIComponent(shopName)}/drinks/${encodeURIComponent(drinkName)}`,
+    { method: "DELETE" }
+  );
+  const data = await res.json();
 
-    if (!data.success) {
-      alert(data.message);
-      return;
-    }
-
-    loadDrinks();
-  } catch (err) {
-    console.error(err);
-    alert("Delete failed.");
-  }
+  if (!data.success) return alert(data.message);
+  loadDrinks();
 }
 
-/* ===== EDIT FORM ===== */
+//edit
 function beginEditDrink(drinkName) {
   editingDrinkName = drinkName;
   document.getElementById("drinkFormTitle").textContent = "Edit Drink";
@@ -147,7 +137,7 @@ function beginEditDrink(drinkName) {
     });
 }
 
-/* ===== RESET FORM ===== */
+//reset
 function resetDrinkForm() {
   editingDrinkName = null;
   document.getElementById("drinkFormTitle").textContent = "Add Drink";
@@ -155,16 +145,24 @@ function resetDrinkForm() {
   document.getElementById("drinkStatus").textContent = "";
 }
 
-/* ===== INIT ===== */
+//projection
 function setupProjection() {
-  document.getElementById("projectionForm").addEventListener("submit", evt => {
+  const form = document.getElementById("projectionForm");
+  form.addEventListener("submit", evt => {
     evt.preventDefault();
     const boxes = [...document.querySelectorAll("input[name='cols']")];
     currentProjection = boxes.filter(b => b.checked).map(b => b.value);
+
+    if (currentProjection.length === 0) {
+      alert("Select at least one column.");
+      return;
+    }
+
     loadDrinks();
   });
 }
 
+//init
 function setupDrinkForm() {
   document.getElementById("drinkForm").addEventListener("submit", addOrUpdateDrink);
   document.getElementById("cancelDrink").addEventListener("click", resetDrinkForm);
