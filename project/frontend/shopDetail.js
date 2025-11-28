@@ -4,19 +4,22 @@ const shopName = urlParams.get("shopName");
 let currentProjection = ["drinkName", "base", "topping"];
 let editingDrinkName = null;
 
+/* ===== SHOP INFO ===== */
 async function loadShopInfo() {
   try {
     const res = await fetch(`/shops/${encodeURIComponent(shopName)}`);
     const data = await res.json();
+    if (!data || !data.shopName) return;
 
     document.getElementById("shopNameHeader").textContent = data.shopName;
-    document.getElementById("locationText").textContent = data.location;
-    document.getElementById("descriptionText").textContent = data.description;
+    document.getElementById("locationText").textContent = data.address ?? "";
+    document.getElementById("descriptionText").textContent = data.description ?? "";
   } catch (err) {
     console.error("Failed to load shop info", err);
   }
 }
 
+/* ===== DRINK TABLE ===== */
 async function loadDrinks() {
   try {
     const qs = currentProjection.map(c => `cols=${encodeURIComponent(c)}`).join("&");
@@ -26,17 +29,16 @@ async function loadDrinks() {
     const headRow = document.getElementById("drinksHeaderRow");
     const body = document.getElementById("drinksTableBody");
 
-    //header
     headRow.innerHTML = "";
     currentProjection.forEach(col => {
       const th = document.createElement("th");
-      th.textContent = col === "drinkName" ? "Drink Name" :
-                       col === "base" ? "Base" : "Topping";
+      th.textContent =
+        col === "drinkName" ? "Drink Name" :
+        col === "base" ? "Base" : "Topping";
       headRow.appendChild(th);
     });
-    headRow.innerHTML += "<th></th><th></th>"; //edit and delete
+    headRow.innerHTML += "<th></th><th></th>"; // edit + delete
 
-    //Table rows
     body.innerHTML = "";
     drinks.forEach(d => {
       const tr = document.createElement("tr");
@@ -47,9 +49,8 @@ async function loadDrinks() {
 
       tr.innerHTML = `
         ${colsHTML}
-      <td><button class="edit-btn" data-name="${d.drinkName}">Edit</button></td>
-      <td><button class="delete-btn danger" data-name="${d.drinkName}">Delete</button></td>
-
+        <td><button class="edit-btn" data-name="${d.drinkName}">Edit</button></td>
+        <td><button class="delete-btn danger" data-name="${d.drinkName}">Delete</button></td>
       `;
       body.appendChild(tr);
     });
@@ -60,7 +61,7 @@ async function loadDrinks() {
   }
 }
 
-// bind button
+/* ===== BUTTON HANDLERS ===== */
 function attachDrinkRowHandlers() {
   document.querySelectorAll(".edit-btn").forEach(btn => {
     btn.addEventListener("click", () => beginEditDrink(btn.dataset.name));
@@ -71,6 +72,7 @@ function attachDrinkRowHandlers() {
   });
 }
 
+/* ===== ADD / UPDATE DRINK ===== */
 async function addOrUpdateDrink(evt) {
   evt.preventDefault();
   const status = document.getElementById("drinkStatus");
@@ -82,11 +84,10 @@ async function addOrUpdateDrink(evt) {
   };
 
   const url = editingDrinkName
-  ? `/shops/${encodeURIComponent(shopName)}/drinks/${encodeURIComponent(editingDrinkName)}`
-  : `/shops/${encodeURIComponent(shopName)}/drinks`;
+    ? `/shops/${encodeURIComponent(shopName)}/drinks/${encodeURIComponent(editingDrinkName)}`
+    : `/shops/${encodeURIComponent(shopName)}/drinks`;
 
   const method = editingDrinkName ? "PUT" : "POST";
-
 
   try {
     const res = await fetch(url, {
@@ -108,6 +109,7 @@ async function addOrUpdateDrink(evt) {
   }
 }
 
+/* ===== DELETE DRINK ===== */
 async function deleteDrink(drinkName) {
   const confirmed = window.confirm("Delete this drink?");
   if (!confirmed) return;
@@ -131,6 +133,7 @@ async function deleteDrink(drinkName) {
   }
 }
 
+/* ===== EDIT FORM ===== */
 function beginEditDrink(drinkName) {
   editingDrinkName = drinkName;
   document.getElementById("drinkFormTitle").textContent = "Edit Drink";
@@ -144,6 +147,7 @@ function beginEditDrink(drinkName) {
     });
 }
 
+/* ===== RESET FORM ===== */
 function resetDrinkForm() {
   editingDrinkName = null;
   document.getElementById("drinkFormTitle").textContent = "Add Drink";
@@ -151,18 +155,12 @@ function resetDrinkForm() {
   document.getElementById("drinkStatus").textContent = "";
 }
 
+/* ===== INIT ===== */
 function setupProjection() {
-  const form = document.getElementById("projectionForm");
-  form.addEventListener("submit", evt => {
+  document.getElementById("projectionForm").addEventListener("submit", evt => {
     evt.preventDefault();
     const boxes = [...document.querySelectorAll("input[name='cols']")];
     currentProjection = boxes.filter(b => b.checked).map(b => b.value);
-
-    if (currentProjection.length === 0) {
-      alert("Select at least one column.");
-      return;
-    }
-
     loadDrinks();
   });
 }
