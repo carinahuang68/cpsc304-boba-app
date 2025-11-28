@@ -1,12 +1,12 @@
 const urlParams = new URLSearchParams(window.location.search);
-const shopID = urlParams.get("shopID");
+const shopName = urlParams.get("shopName");
 
 let currentProjection = ["drinkName", "base", "topping"];
-let editingDrinkID = null;
+let editingDrinkName = null;
 
 async function loadShopInfo() {
   try {
-    const res = await fetch(`/shops/${encodeURIComponent(shopID)}`);
+    const res = await fetch(`/shops/${encodeURIComponent(shopName)}`);
     const data = await res.json();
 
     document.getElementById("shopNameHeader").textContent = data.shopName;
@@ -20,12 +20,13 @@ async function loadShopInfo() {
 async function loadDrinks() {
   try {
     const qs = currentProjection.map(c => `cols=${encodeURIComponent(c)}`).join("&");
-    const res = await fetch(`/shops/${encodeURIComponent(shopID)}/drinks?${qs}`);
+    const res = await fetch(`/shops/${encodeURIComponent(shopName)}/drinks?${qs}`);
     const drinks = await res.json();
 
     const headRow = document.getElementById("drinksHeaderRow");
     const body = document.getElementById("drinksTableBody");
 
+    //header
     headRow.innerHTML = "";
     currentProjection.forEach(col => {
       const th = document.createElement("th");
@@ -33,8 +34,9 @@ async function loadDrinks() {
                        col === "base" ? "Base" : "Topping";
       headRow.appendChild(th);
     });
-    headRow.innerHTML += "<th></th><th></th>";
+    headRow.innerHTML += "<th></th><th></th>"; //edit and delete
 
+    //Table rows
     body.innerHTML = "";
     drinks.forEach(d => {
       const tr = document.createElement("tr");
@@ -45,8 +47,9 @@ async function loadDrinks() {
 
       tr.innerHTML = `
         ${colsHTML}
-        <td><button class="edit-btn" data-id="${d.drinkID}">Edit</button></td>
-        <td><button class="delete-btn danger" data-id="${d.drinkID}">Delete</button></td>
+      <td><button class="edit-btn" data-name="${d.drinkName}">Edit</button></td>
+      <td><button class="delete-btn danger" data-name="${d.drinkName}">Delete</button></td>
+
       `;
       body.appendChild(tr);
     });
@@ -57,13 +60,14 @@ async function loadDrinks() {
   }
 }
 
+// bind button
 function attachDrinkRowHandlers() {
   document.querySelectorAll(".edit-btn").forEach(btn => {
-    btn.addEventListener("click", () => beginEditDrink(btn.dataset.id));
+    btn.addEventListener("click", () => beginEditDrink(btn.dataset.name));
   });
 
   document.querySelectorAll(".delete-btn").forEach(btn => {
-    btn.addEventListener("click", () => deleteDrink(btn.dataset.id));
+    btn.addEventListener("click", () => deleteDrink(btn.dataset.name));
   });
 }
 
@@ -77,11 +81,12 @@ async function addOrUpdateDrink(evt) {
     topping: document.getElementById("toppingInput").value.trim(),
   };
 
-  const url = editingDrinkID
-    ? `/drinks/${encodeURIComponent(editingDrinkID)}`
-    : `/shops/${encodeURIComponent(shopID)}/drinks`;
+  const url = editingDrinkName
+  ? `/shops/${encodeURIComponent(shopName)}/drinks/${encodeURIComponent(editingDrinkName)}`
+  : `/shops/${encodeURIComponent(shopName)}/drinks`;
 
-  const method = editingDrinkID ? "PUT" : "POST";
+  const method = editingDrinkName ? "PUT" : "POST";
+
 
   try {
     const res = await fetch(url, {
@@ -103,12 +108,15 @@ async function addOrUpdateDrink(evt) {
   }
 }
 
-async function deleteDrink(id) {
+async function deleteDrink(drinkName) {
   const confirmed = window.confirm("Delete this drink?");
   if (!confirmed) return;
 
   try {
-    const res = await fetch(`/drinks/${encodeURIComponent(id)}`, { method: "DELETE" });
+    const res = await fetch(
+      `/shops/${encodeURIComponent(shopName)}/drinks/${encodeURIComponent(drinkName)}`,
+      { method: "DELETE" }
+    );
     const data = await res.json();
 
     if (!data.success) {
@@ -123,11 +131,11 @@ async function deleteDrink(id) {
   }
 }
 
-function beginEditDrink(id) {
-  editingDrinkID = id;
+function beginEditDrink(drinkName) {
+  editingDrinkName = drinkName;
   document.getElementById("drinkFormTitle").textContent = "Edit Drink";
 
-  fetch(`/drinks/${encodeURIComponent(id)}`)
+  fetch(`/shops/${encodeURIComponent(shopName)}/drinks/${encodeURIComponent(drinkName)}`)
     .then(res => res.json())
     .then(d => {
       document.getElementById("drinkNameInput").value = d.drinkName;
@@ -137,7 +145,7 @@ function beginEditDrink(id) {
 }
 
 function resetDrinkForm() {
-  editingDrinkID = null;
+  editingDrinkName = null;
   document.getElementById("drinkFormTitle").textContent = "Add Drink";
   document.getElementById("drinkForm").reset();
   document.getElementById("drinkStatus").textContent = "";
