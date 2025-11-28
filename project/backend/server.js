@@ -46,13 +46,13 @@ app.use(session({
 //      you can adjust and use the bellow line of code to
 //      route to send 'DEFAULT_FILE_NAME.html' as default for root URL
 app.get('/', (req, res) => {
-    res.sendFile(path.resolve(__dirname, '../frontend/badges.html'));
-});
-
-// NOTE: Belina added this route for homepage
-app.get('/homepage', (req, res) => {
     res.sendFile(path.resolve(__dirname, '../frontend/homepage.html'));
 });
+
+// // NOTE: Belina added this route for homepage
+// app.get('/homepage', (req, res) => {
+//     res.sendFile(path.resolve(__dirname, '../frontend/homepage.html'));
+// });
 
 // mount the router
 // NOTE: Belina removed this line: app.use('/', appController);
