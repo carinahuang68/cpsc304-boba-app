@@ -27,7 +27,7 @@ INSERT INTO Badge VALUES ('Top Achiever', 'Earned the most number of badges');
 -- 2. Customer
 CREATE TABLE Customer (
     email VARCHAR(50) PRIMARY KEY,
-    nickname VARCHAR(30) NOT NULL
+    nickname VARCHAR(30) UNIQUE NOT NULL
 );
 
 INSERT INTO Customer VALUES ('alice@gmail.com', 'Alice');
