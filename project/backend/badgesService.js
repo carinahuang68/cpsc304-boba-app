@@ -34,35 +34,32 @@ async function fetchEarnedBadgesByNickname(nickname) {
     });
 }
 
-async function updateEarnTable(bname, emails) {
-    return await withOracleDB(async (connection) => {
-        const earns = []
+async function updateEarnTable(connection, bname, emails) {
+    const earns = [];
+    try {
         for (const email of emails) {
-            try {
-                await connection.execute(
-                    `INSERT INTO Earn VALUES (:email, :bname)`,
-                    { email, bname },
-                    { autoCommit: true }
-                );
-                console.log("email: " + email);
-                console.log('bname' + bname);
-                earns.push({email, bname});
-            } catch (e) {
-                console.log('Error inserting:', e.message);
-            }
+            await connection.execute(
+                `INSERT INTO Earn VALUES (:email, :bname)`,
+                { email, bname },
+                { autoCommit: true }
+            );
+            console.log("email: " + email);
+            console.log('bname' + bname);
+            earns.push({ email, bname });
         }
-        return earns;
-    }).catch(() => {
-        return false;
-    });
+    } catch (e) {
+        console.log(e.message);
+    }
+
+    return earns;
 }
 
-async function updateEarnAndGetNicknames(bname, res) {
+async function updateEarnAndGetNicknames(connection, bname, res) {
     const emails = res.rows.map(row => row.EMAIL);
-    const earns = await updateEarnTable(bname, emails);
+    const earns = await updateEarnTable(connection, bname, emails);
     const nicknames = res.rows.map(row => row.NICKNAME);
     console.log(nicknames);
-    return {nicknames, earns}; 
+    return { nicknames, earns };
 }
 
 async function fetchReviewersAndUpdateEarn() {
@@ -70,11 +67,11 @@ async function fetchReviewersAndUpdateEarn() {
         const res = await connection.execute(
             `SELECT DISTINCT c.email, c.nickname
              FROM PostedReview pr JOIN Customer c On pr.post_email = c.email`,
-             {},
-             { outFormat: oracledb.OUT_FORMAT_OBJECT }
+            {},
+            { outFormat: oracledb.OUT_FORMAT_OBJECT }
         );
         console.log("Reviewers: " + res);
-        return await updateEarnAndGetNicknames('Reviewer Lv1', res);
+        return await updateEarnAndGetNicknames(connection, 'Reviewer Lv1', res);
     }).catch(() => {
         return false;
     });
@@ -98,7 +95,7 @@ async function fetchTopReactorsAndUpdateEarn() {
             { outFormat: oracledb.OUT_FORMAT_OBJECT }
         );
         console.log("Reactors: " + res);
-        return await updateEarnAndGetNicknames('Top Reactor', res);
+        return await updateEarnAndGetNicknames(connection, 'Top Reactor', res);
     }).catch(() => {
         return false;
     });
@@ -119,7 +116,7 @@ async function fetchTopAchieversAndUpdateEarn() {
             { outFormat: oracledb.OUT_FORMAT_OBJECT }
         );
         console.log("Achievers: " + res.rows);
-        return await updateEarnAndGetNicknames('Top Achiever', res);
+        return await updateEarnAndGetNicknames(connection, 'Top Achiever', res);
     }).catch(() => {
         return false;
     });
