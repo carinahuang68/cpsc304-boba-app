@@ -1,3 +1,5 @@
+let user;
+
 async function fetchAndDisplayProfile() {
     const nickname = document.getElementById('s-nickname');
     const email = document.getElementById('s-email');
@@ -9,15 +11,14 @@ async function fetchAndDisplayProfile() {
             method: 'GET',
             credentials: 'include'
         });
-        const data = await response.json();
+        data = await response.json();
+        user = data.user;
         console.log(data);
         if (data.user) {
-            console.log(data.user);
-            console.log(data.user.NICKNAME);
-            nickname.textContent = data.user.NICKNAME;
-            email.textContent = data.user.EMAIL;
-            verified.textContent = data.user.VERIFIED;
-            shop.textContent = data.user.SHOPNAME;
+            nickname.textContent = user.NICKNAME;
+            email.textContent = user.EMAIL;
+            verified.textContent = user.VERIFIED;
+            shop.textContent = user.SHOPNAME;
         } else {
             console.log("failed in html");
             message.classList.add('text-danger');
@@ -29,8 +30,15 @@ async function logout() {
     window.location.href = "login.html";
 }
 
+async function manageShop() {
+    window.location.href = `/shopDetail.html?shopName=${encodeURIComponent(user.SHOPNAME)}`;
+}
+
 window.onload = function() {
     console.log("successfully loaded!")
     fetchAndDisplayProfile();
     document.getElementById('logout-btn').addEventListener("click", logout);
+    document.getElementById('manage-shop-btn').addEventListener('click', manageShop);
 }
+
+
