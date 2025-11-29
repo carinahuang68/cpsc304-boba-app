@@ -4,31 +4,36 @@ const shopName = urlParams.get("shopName");
 let currentProjection = ["drinkName", "base", "topping"];
 let editingDrinkName = null;
 
-//shop
+// load shop info
 async function loadShopInfo() {
   try {
-    const res = await fetch(`/shops/${encodeURIComponent(shopName)}`);
+    const res = await fetch(`/shops/${encodeURIComponent(shopName)}`, {
+      credentials: "include"
+    });
     const data = await res.json();
     if (!data || !data.shopName) return;
 
     document.getElementById("shopNameHeader").textContent = data.shopName;
-    document.getElementById("locationText").textContent = data.address;   // ← ONLY address
+    document.getElementById("locationText").textContent = data.address;
     document.getElementById("descriptionText").textContent = data.description ?? "";
   } catch (err) {
     console.error("Failed to load shop info", err);
   }
 }
 
-//drink table
+// load drinks table
 async function loadDrinks() {
   try {
     const qs = currentProjection.map(c => `cols=${encodeURIComponent(c)}`).join("&");
-    const res = await fetch(`/shops/${encodeURIComponent(shopName)}/drinks?${qs}`);
+    const res = await fetch(`/shops/${encodeURIComponent(shopName)}/drinks?${qs}`, {
+      credentials: "include"
+    });
     const drinks = await res.json();
 
     const headRow = document.getElementById("drinksHeaderRow");
     const body = document.getElementById("drinksTableBody");
 
+    // table header
     headRow.innerHTML = "";
     currentProjection.forEach(col => {
       const th = document.createElement("th");
@@ -37,8 +42,9 @@ async function loadDrinks() {
         col === "base" ? "Base" : "Topping";
       headRow.appendChild(th);
     });
-    headRow.innerHTML += "<th></th><th></th>"; // edit / delete
+    headRow.innerHTML += "<th></th><th></th>"; // edit, delete
 
+    // table body
     body.innerHTML = "";
     drinks.forEach(d => {
       const tr = document.createElement("tr");
@@ -61,18 +67,17 @@ async function loadDrinks() {
   }
 }
 
-//edit + delete button
+// button handlers for rows
 function attachDrinkRowHandlers() {
-  document.querySelectorAll(".edit-btn").forEach(btn => {
-    btn.addEventListener("click", () => beginEditDrink(btn.dataset.name));
-  });
-
-  document.querySelectorAll(".delete-btn").forEach(btn => {
-    btn.addEventListener("click", () => deleteDrink(btn.dataset.name));
-  });
+  document.querySelectorAll(".edit-btn").forEach(btn =>
+    btn.addEventListener("click", () => beginEditDrink(btn.dataset.name))
+  );
+  document.querySelectorAll(".delete-btn").forEach(btn =>
+    btn.addEventListener("click", () => deleteDrink(btn.dataset.name))
+  );
 }
 
-//add + update drink
+// add or update drink
 async function addOrUpdateDrink(evt) {
   evt.preventDefault();
   const status = document.getElementById("drinkStatus");
@@ -93,42 +98,45 @@ async function addOrUpdateDrink(evt) {
     const res = await fetch(url, {
       method,
       headers: { "Content-Type": "application/json" },
+      credentials: "include",
       body: JSON.stringify(payload)
     });
 
     const data = await res.json();
     status.textContent = data.message;
+
     if (!data.success) return;
 
     resetDrinkForm();
-    loadDrinks();
+    await loadDrinks();
   } catch (err) {
     console.error(err);
     status.textContent = "Request failed.";
   }
 }
 
-//delete drink
+// delete drink
 async function deleteDrink(drinkName) {
-  const confirmed = window.confirm("Delete this drink?");
-  if (!confirmed) return;
+  if (!window.confirm("Delete this drink?")) return;
 
   const res = await fetch(
     `/shops/${encodeURIComponent(shopName)}/drinks/${encodeURIComponent(drinkName)}`,
-    { method: "DELETE" }
+    { method: "DELETE", credentials: "include" }
   );
   const data = await res.json();
 
-  if (!data.success) return alert(data.message);
-  loadDrinks();
+  alert(data.message);
+  if (data.success) loadDrinks();
 }
 
-//edit
+// begin edit drink
 function beginEditDrink(drinkName) {
   editingDrinkName = drinkName;
   document.getElementById("drinkFormTitle").textContent = "Edit Drink";
 
-  fetch(`/shops/${encodeURIComponent(shopName)}/drinks/${encodeURIComponent(drinkName)}`)
+  fetch(`/shops/${encodeURIComponent(shopName)}/drinks/${encodeURIComponent(drinkName)}`, {
+    credentials: "include"
+  })
     .then(res => res.json())
     .then(d => {
       document.getElementById("drinkNameInput").value = d.drinkName;
@@ -137,7 +145,7 @@ function beginEditDrink(drinkName) {
     });
 }
 
-//reset
+// reset form
 function resetDrinkForm() {
   editingDrinkName = null;
   document.getElementById("drinkFormTitle").textContent = "Add Drink";
@@ -145,10 +153,9 @@ function resetDrinkForm() {
   document.getElementById("drinkStatus").textContent = "";
 }
 
-//projection
+// projection handler
 function setupProjection() {
-  const form = document.getElementById("projectionForm");
-  form.addEventListener("submit", evt => {
+  document.getElementById("projectionForm").addEventListener("submit", evt => {
     evt.preventDefault();
     const boxes = [...document.querySelectorAll("input[name='cols']")];
     currentProjection = boxes.filter(b => b.checked).map(b => b.value);
@@ -162,12 +169,13 @@ function setupProjection() {
   });
 }
 
-//init
+// add form handler
 function setupDrinkForm() {
   document.getElementById("drinkForm").addEventListener("submit", addOrUpdateDrink);
   document.getElementById("cancelDrink").addEventListener("click", resetDrinkForm);
 }
 
+// on page load
 window.addEventListener("load", () => {
   loadShopInfo();
   loadDrinks();

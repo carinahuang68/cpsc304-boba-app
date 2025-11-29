@@ -56,12 +56,14 @@ app.get('/', (req, res) => {
 app.use('/', usersController);
 app.use('/', badgesController);
 
-// NOTE: Belina added this line:
-app.use('/', reviewsController);
-
 //Christine added this line:
 app.use('/', shopsController);
 app.use('/', drinksController);
+
+// NOTE: Belina added this line:
+app.use('/', reviewsController);
+
+
 
 // ----------------------------------------------------------
 // Starting the server
