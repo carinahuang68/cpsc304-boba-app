@@ -62,8 +62,17 @@ async function fetchAndDisplayAchievers(path, element) {
         console.log('item has been removed');
     }
     if (responseData.newEarns.length != 0) {
-        document.getElementById('update-earn-msg').classList.remove('d-none');
-    }
+        const message = document.getElementById('update-earn-msg');
+        const earns = responseData.newEarns;
+        message.classList.remove('d-none');
+        const inserts = document.getElementById('inserts');
+        for (let earn of earns) {
+            const li = document.createElement('li');
+            li.innerText = `Inserted tuple ('${earn.email}', '${earn.bname}') into Earn`;
+            inserts.append(li);
+        }
+        
+    } 
     if (responseData.names.length == 0) {
         const message = document.createElement("p");
         message.classList.add('text-danger');
