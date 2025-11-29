@@ -328,11 +328,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 const buttonsWrapper = reactionsDiv.querySelector('.reaction-buttons');
 
-                function makeReactionButton(label) {
+                function makeReactionButton(label, emoji) {
                     const btn = document.createElement('button');
                     btn.type = 'button';
                     btn.className = 'reaction-btn btn btn-sm btn-outline-secondary rounded-pill me-2';
-                    btn.textContent = label;
+                    btn.textContent = emoji;
                     btn.addEventListener('click', () => {
                         sendReaction(reviewID, label);
                     });
@@ -340,10 +340,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
 
                 if (buttonsWrapper) {
-                    buttonsWrapper.appendChild(makeReactionButton('👍'));
-                    buttonsWrapper.appendChild(makeReactionButton('❤️'));
-                    buttonsWrapper.appendChild(makeReactionButton('😮'));
-                    buttonsWrapper.appendChild(makeReactionButton('😂'));
+                    buttonsWrapper.appendChild(makeReactionButton('Like', '👍'));
+                    buttonsWrapper.appendChild(makeReactionButton('Love', '❤️'));
+                    buttonsWrapper.appendChild(makeReactionButton('Wow', '😮'));
+                    buttonsWrapper.appendChild(makeReactionButton('Laugh', '😂'));
 
                     const clearBtn = document.createElement('button');
                     clearBtn.type = 'button';
