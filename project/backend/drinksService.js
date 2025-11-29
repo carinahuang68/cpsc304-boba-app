@@ -48,6 +48,7 @@ async function drinkExists(shopName, drinkName) {
 // INSERT (with auto-generated ID + autoCommit)
 async function insertDrink(shopName, drinkName, base, topping, email) {
   return await withOracleDB(async (connection) => {
+
     const r = await connection.execute(
       `SELECT NVL(MAX(drinkID), 0) + 1 FROM Drink`
     );
@@ -59,6 +60,7 @@ async function insertDrink(shopName, drinkName, base, topping, email) {
       { id: newID, s: shopName, d: drinkName, b: base, t: topping, e: email },
       { autoCommit: true }          //  *** HERE ***
     );
+
   });
 }
 

@@ -55,8 +55,8 @@ async function loadDrinks() {
 
       tr.innerHTML = `
         ${colsHTML}
-        <td><button class="edit-btn" data-name="${d.drinkName}">Edit</button></td>
-        <td><button class="delete-btn danger" data-name="${d.drinkName}">Delete</button></td>
+        <td><button class="edit-btn btn btn-primary" data-name="${d.drinkName}">Edit</button></td>
+        <td><button class="delete-btn btn btn-danger" data-name="${d.drinkName}">Delete</button></td>
       `;
       body.appendChild(tr);
     });
@@ -87,6 +87,8 @@ async function addOrUpdateDrink(evt) {
     base: document.getElementById("baseInput").value.trim(),
     topping: document.getElementById("toppingInput").value.trim(),
   };
+
+  console.log(payload);
 
   const url = editingDrinkName
     ? `/shops/${encodeURIComponent(shopName)}/drinks/${encodeURIComponent(editingDrinkName)}`

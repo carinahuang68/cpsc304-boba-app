@@ -12,8 +12,8 @@ async function loadShops() {
       const tr = document.createElement("tr");
       tr.innerHTML = `
         <td>${s.shopName}</td>
-        <td><button class="detail-btn" data-name="${s.shopName}">Detail</button></td>
-        <td><button class="remove-btn danger" data-name="${s.shopName}">Remove</button></td>
+        <td><button class="detail-btn btn btn-info" data-name="${s.shopName}">Detail</button></td>
+        <td><button class="remove-btn btn btn-danger" data-name="${s.shopName}">Remove</button></td>
       `;
       body.appendChild(tr);
     });
