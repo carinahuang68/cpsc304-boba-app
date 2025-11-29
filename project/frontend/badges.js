@@ -29,7 +29,8 @@ async function setUpBadges() {
     
     for (let badge of badges) {
         const div = document.createElement('div');
-        div.classList.add('pt-4');
+        // div.classList.add('pt-4');
+        div.className = 'p-4 bg-white border rounded w-50 mb-3';
         const bname = document.createElement('h2');
         bname.textContent = badge.bname;
         const criteria = document.createElement('p');

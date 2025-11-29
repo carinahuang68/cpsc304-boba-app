@@ -34,6 +34,7 @@ router.post('/shops/:shopName/drinks', async (req, res) => {
   const user = req.session.user;
   if (!("VERIFIED" in user)) return res.json({ success: false, message: "Only shop owners can add drinks." });
   if (user.VERIFIED !== 'Y') return res.json({ success: false, message: "Account not verified to add drinks." });
+  if (user.SHOPNAME !== shopName) return res.json({ success: false, message: "Not authorized to add drink to this shop." });
 
   if (await drinksService.drinkExists(shopName, drinkName))
     return res.json({ success: false, message: "Drink already exists." });

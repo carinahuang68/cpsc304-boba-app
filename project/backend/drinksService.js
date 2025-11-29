@@ -52,16 +52,21 @@ async function drinkExists(shopName, drinkName) {
 // Insert drink with auto generated drinkID
 async function insertDrink(shopName, drinkName, base, topping) {
   return await withOracleDB(async (connection) => {
-    const r = await connection.execute(
-      `SELECT NVL(MAX(drinkID), 0) + 1 FROM Drink`
-    );
-    const newID = r.rows[0][0];
-
-    await connection.execute(
-      `INSERT INTO Drink (drinkID, shopName, drinkName, base, topping, createDate)
-       VALUES (:id, :s, :d, :b, :t, SYSDATE)`,
-      { id: newID, s: shopName, d: drinkName, b: base, t: topping }
-    );
+    try {
+        const r = await connection.execute(
+            `SELECT NVL(MAX(drinkID), 0) + 1 FROM Drink`
+          );
+          const newID = r.rows[0][0];
+      
+          await connection.execute(
+            `INSERT INTO Drink (drinkID, shopName, drinkName, base, topping, createDate)
+             VALUES (:id, :s, :d, :b, :t, SYSDATE)`,
+            { id: newID, s: shopName, d: drinkName, b: base, t: topping }
+          );
+    } catch (err) {
+        console.log(err);
+    }
+    
   });
 }
 
