@@ -61,6 +61,9 @@ async function fetchAndDisplayAchievers(path, element) {
         nextElement.remove();
         console.log('item has been removed');
     }
+    if (responseData.newEarns.length != 0) {
+        document.getElementById('update-earn-msg').classList.remove('d-none');
+    }
     if (responseData.names.length == 0) {
         const message = document.createElement("p");
         message.classList.add('text-danger');

@@ -14,7 +14,7 @@
     <div id="header"></div>
     <div id="navbar"></div>
     <main class="container my-4">
-        <div class="mb-4 alert alert-warning" role="alert">
+        <div class="mb-4 alert alert-warning">
             Note: Click 'Get Achievers' to update badge progress before searching!
         </div>
         <form action="" id="search">
@@ -30,9 +30,12 @@
                 <ul id="badges"></ul>
                 <button class="btn btn-secondary" id="close-btn">Close</button>
         </div>
-    
+
         <div class="py-5">
             <h1>All Badges</h1>
+            <div id="update-earn-msg" class="d-none mb-4 alert alert-success">
+                Updated Earn table!
+            </div>
             <div id="badge-list"></div>
         </div>
     </main>

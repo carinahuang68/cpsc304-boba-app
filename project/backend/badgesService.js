@@ -109,11 +109,12 @@ async function fetchTopAchieversAndUpdateEarn() {
     return await withOracleDB(async (connection) => {
         const res = await connection.execute(
             `SELECT c.nickname, c.email
-             FROM Earn JOIN Customer c On Earn.email = c.email
-             GROUP BY c.email, c.nickname
-             HAVING COUNT(*) >= All(SELECT COUNT(*)
-                             FROM Earn
-                             GROUP BY email)`,
+            FROM Earn e JOIN Customer c On e.email = c.email
+            GROUP BY c.email, c.nickname
+            HAVING COUNT(*) >= All(SELECT COUNT(*)
+                            FROM Earn
+                            WHERE bname <> 'Top Achiever'
+                            GROUP BY email)`,
             {},
             { outFormat: oracledb.OUT_FORMAT_OBJECT }
         );

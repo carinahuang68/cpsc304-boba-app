@@ -220,3 +220,10 @@ INSERT INTO Earn VALUES ('david@gmail.com', 'Supporter');
 INSERT INTO Earn VALUES ('david@gmail.com', 'Reviewer Lv1');
 INSERT INTO Earn VALUES ('david@gmail.com', 'Early Bird');
 
+SELECT c.nickname, c.email
+FROM Earn e JOIN Customer c On e.email = c.email
+GROUP BY c.email, c.nickname
+HAVING COUNT(*) >= All(SELECT COUNT(*)
+				 FROM Earn
+                 WHERE bname <> 'Top Achiever'
+				 GROUP BY email);
